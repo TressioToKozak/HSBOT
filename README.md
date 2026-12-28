@@ -72,6 +72,20 @@ Historyczne raporty w `docs/` dokumentują poprzedni stan diagnostyczny.
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p test_live_execution.py
 ```
 
+## Automated tests and local recordings
+
+GitHub Actions runs Rust and Python tests on a clean checkout, installs Tesseract OCR,
+and reports skipped integration tests with their missing prerequisites.
+Private recordings, screenshots, artwork indexes and checkpoints are intentionally
+excluded by .gitignore. Tests requiring them are listed in
+`tests/local_fixture_requirements.json` and run when the corresponding files exist.
+No failed test is silently converted into a pass.
+
+To require all local prerequisites (for a full integration regression on a machine
+with the recordings and checkpoints), run `python -m pytest -q -rs --require-local-fixtures`.
+A missing prerequisite fails that strict run. Tesseract is resolved from PATH,
+`TESSERACT_CMD`, or the existing Windows installation.
+
 ## Dokumentacja źródłowa AutoTavern
 
 <a name="top"></a>

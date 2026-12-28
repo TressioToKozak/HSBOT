@@ -1,0 +1,386 @@
+{
+  "tests/test_buy_full_frame5.py::test_partial_hand_occlusion_does_not_confirm_capacity": [
+    "tests/fixtures/buy_full/5.png"
+  ],
+  "tests/test_card_motion.py::test_real_consecutive_choices_tolerate_glow_without_inventing_identity": [
+    "runs/dobota_video_20261103/choice_motion/frame_0005724.png"
+  ],
+  "tests/test_card_motion.py::test_drag_outside_hand_does_not_prove_empty_hand": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00088.png"
+  ],
+  "tests/test_card_previews.py::test_preview_breaks_geometry_streak_without_erasing_prior_memory": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00088.png"
+  ],
+  "tests/test_diagnostic_execution.py::DiagnosticTests::test_current_menu_reference_not_gameplay_reference": [
+    "vision_data/diagnostic_menu_20261101.png"
+  ],
+  "tests/test_diagnostic_execution.py::DiagnosticTests::test_real_five_minion_board_rejects_play_six_before_selection": [
+    "runs/real_pixels_live/20261106_104700_9843bd6d/frame_00003_report.json"
+  ],
+  "tests/test_diagnostic_execution.py::DiagnosticTests::test_real_hero_selection_not_shop_or_menu": [
+    "vision_data/diagnostic_hero_selection_20261101.png"
+  ],
+  "tests/test_diagnostic_execution.py::DiagnosticTests::test_two_frame_integration_uses_model_tracker_and_gate_no_input": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_live_log.py::test_full_diagnostic_wiring_uses_mock_capture_and_existing_model": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_live_vision.py::LiveVisionTests::test_combat_does_not_invent_shop_or_gold": [
+    "vision_data/live_combat_20261101.png"
+  ],
+  "tests/test_live_vision.py::LiveVisionTests::test_continuous_runs_past_two_frames_and_recovers_focus_loss": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_live_vision.py::LiveVisionTests::test_later_frozen_shop_separate_frame": [
+    "vision_data/live_frozen_shop_next_20261101.png"
+  ],
+  "tests/test_live_vision.py::LiveVisionTests::test_real_tier3_then_tier4": [
+    "vision_data/live_shopping_20261101.png"
+  ],
+  "tests/test_observer_capture.py::CaptureTests::test_saved_screen": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_offline_runtime.py::test_stop_file_prevents_capture_and_analysis": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_offline_runtime.py::test_capture_error_budget_stops_instead_of_infinite_retry": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_purchase_play_audit.py::test_one_visible_hand_card_can_get_position_proof_without_inventing_identity": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00088.png"
+  ],
+  "tests/test_readiness_regressions.py::test_conflicting_cost_is_not_silently_reconfirmed_by_another_reader": [
+    "vision_data/live_shopping_20261101.png"
+  ],
+  "tests/test_shadow_cycle.py::test_saved_frame_does_not_authorize_even_a_mapped_plan": [
+    "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/frame_00002_report.json"
+  ],
+  "tests/test_shadow_cycle.py::test_shadow_plan_requires_new_frame_and_never_attributes_an_effect": [
+    "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/frame_00002_report.json"
+  ],
+  "tests/test_shop_buy_observer.py::test_real_frame_preview_occludes_slot_and_saves_bound_crops": [
+    "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/frame_00005.png"
+  ],
+  "tests/test_shop_tier_identity.py::test_shop_star_geometry_reads_one_two_and_four_without_catalog": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00088.png"
+  ],
+  "tests/test_shop_tier_identity.py::test_one_remaining_star_of_four_is_not_tier_one": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00088.png"
+  ],
+  "tests/test_stream_buy_review.py::test_badge_geometry_survives_resize_and_aspect_change": [
+    "tests/fixtures/buy_stream/5.png"
+  ],
+  "tests/test_ui_buy_intent.py::test_archived_buy_decisions_and_freeze": [
+    "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/session.json"
+  ],
+  "tests/test_ui_buy_intent.py::test_known_spell_prices_do_not_hide_other_blockers": [
+    "runs/real_pixels_live/20261106_104700_9843bd6d/session.json"
+  ],
+  "tests/test_ui_buy_intent.py::test_buy_gates_with_explicit_test_evidence": [
+    "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/frame_00003.png"
+  ],
+  "tests/test_ui_intent_plan.py::test_real_freeze_can_be_drawn_without_a_window": [
+    "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/frame_00002.png"
+  ],
+  "tests/test_ui_intent_plan.py::test_audit_live_recording": [
+    "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/session.json"
+  ],
+  "tests/test_ui_intent_plan.py::test_safety_gates_on_recorded_freeze": [
+    "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/frame_00002.png"
+  ],
+  "tests/test_ui_intent_validator.py::test_archived_real_capture_evidence_and_original_freshness": [
+    "runs/real_pixels_live/20261106_104700_9843bd6d/session.json"
+  ],
+  "tests/test_unified_ui_contract.py::test_same_contract_plans_and_verifies": [
+    "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/frame_00002.png"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_decoded_simulator_fields_equal_native_observation": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_duplicate_slots_block_without_inventing_empties": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_exact_schema_and_runtime": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_finite_unverified_arrays_do_not_authorize_inference": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_illegal_maximum_logit_cannot_win": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_incomplete_board_not_zero_filled": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_mask_disagreement_blocks_before_forward": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_partial_action_constraints_match_engine": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_real_model_legal_recommendations_on_generated_states": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_review_bound_to_pixels_and_rejects_native_masks": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_unknown_card_never_becomes_empty": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_unresolved_and_wrong_golden_variant_block": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_bridge.py::BridgeTests::test_version_mismatch_blocks_before_forward": [
+    "hearthstone_teacher_v2.pt"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_black_occlusion_is_unknown_not_empty": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_change_of_count_resets_proof_immediately": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_combat_cannot_keep_shopping_slot_confirmation": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_default_program_uses_dynamic_detector_not_slot_reviews": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_heldout_accuracy_and_zero_false_confirmations": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_merged_hand_fan_not_claimed_as_single_card": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_new_real_frames_confirm_geometry_without_identity": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_no_hash_or_exact_review_used_and_input_not_mutated": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_positive_background_can_confirm_empty_board_and_hand": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_precomputed_geometry_rechecks_occlusion_and_changed_pixels": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_scaled_frame_coordinates_stay_inside_regions": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_several_shop_and_board_counts_not_fixed_layout": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_small_hand_motion_tracked_large_motion_not_confirmed": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_dynamic_slots.py::DynamicSlotTests::test_wrong_aspect_does_not_create_empty_or_occupied_proof": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_proposal_diagnostics.py::SlotReviewTests::test_one_pixel_change_revokes_entire_review": [
+    "vision_data/live_shopping_t4_20261101.png"
+  ],
+  "tests/test_proposal_diagnostics.py::SlotReviewTests::test_other_real_screen_does_not_get_slots": [
+    "vision_data/live_shopping_t4_20261101.png"
+  ],
+  "tests/test_proposal_diagnostics.py::SlotReviewTests::test_real_buy_slot_mapping_does_not_claim_legal_action": [
+    "vision_data/live_shopping_t4_20261101.png"
+  ],
+  "tests/test_proposal_diagnostics.py::SlotReviewTests::test_real_complete_rows_and_partial_hand_without_fake_ids": [
+    "vision_data/live_shopping_t4_20261101.png"
+  ],
+  "tests/test_ui_intent_validator.py::test_simulated_clock_and_window": [
+    "runs/real_pixels_live/20261106_104700_9843bd6d/frame_00002_report.json"
+  ],
+  "tests/test_ui_intent_validator.py::test_evidence_cannot_be_reused_on_other_pixels": [
+    "runs/real_pixels_live/20261106_104700_9843bd6d/frame_00002_report.json"
+  ],
+  "tests/test_ui_intent_validator.py::test_out_of_bounds_control_has_no_coordinates": [
+    "runs/real_pixels_live/20261106_104700_9843bd6d/frame_00002_report.json"
+  ],
+  "tests/test_ui_intent_validator.py::test_freshness_comparison_on_saved_pixels": [
+    "runs/real_pixels_live/20261106_104700_9843bd6d/frame_00002_report.json"
+  ],
+  "tests/test_ui_intent_validator.py::test_recheck_does_not_turn_unknown_evidence_into_confirmation": [
+    "runs/real_pixels_live/20261106_104700_9843bd6d/frame_00002_report.json"
+  ],
+  "tests/test_card_motion.py::test_coins_cannot_hide_choice_behind_regular_shopping": [
+    "runs/dobota_video_20261103/later_turn/frame_0005730.png"
+  ],
+  "tests/test_client_actions.py::test_real_hero_options_mapping_and_no_false_commit": [
+    "vision_data/diagnostic_hero_selection_20261101.png"
+  ],
+  "tests/test_client_actions.py::test_real_offered_portrait_is_confirmed_in_later_player_hud": [
+    "vision_data/diagnostic_hero_selection_20261101.png"
+  ],
+  "tests/test_client_actions.py::test_real_positive_gold_frame_refresh_contract": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_first_hs_match.py::MatchGateTests::test_offline_real_screenshot_end_to_end": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_hand_play_validation.py::HandPlayTests::test_actual_artwork_crops_and_blank": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/live_samples_20261101_2039/0010.png",
+    "vision_data/live_frozen_shop_20261101.png"
+  ],
+  "tests/test_live_artwork_memory.py::test_pipeline_candidate_remains_uncertain_and_is_available_to_partial_model": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_live_vision.py::LiveVisionTests::test_later_real_gold_and_armor": [
+    "vision_data/live_shopping_20261101.png",
+    "vision_data/live_shopping_t4_20261101.png"
+  ],
+  "tests/test_live_vision.py::LiveVisionTests::test_real_white_gold_counter": [
+    "vision_data/live_shopping_20261101.png",
+    "vision_data/live_shopping_t4_20261101.png"
+  ],
+  "tests/test_live_vision.py::LiveVisionTests::test_unknown_hand_still_unknown_when_no_contours": [
+    "vision_data/live_shopping_20261101.png",
+    "vision_data/live_shopping_t4_20261101.png"
+  ],
+  "tests/test_offline_runtime.py::test_hand_slots_have_independent_history_and_withdraw_failed_readings": [
+    "bg_data/snapshots/*/catalog.json"
+  ],
+  "tests/test_readiness_regressions.py::test_hero_phase_does_not_need_exact_reference_pixels": [
+    "vision_data/diagnostic_hero_selection_20261101.png"
+  ],
+  "tests/test_readiness_regressions.py::test_spell_price_is_read_from_badge_geometry_not_catalog_cost": [
+    "runs/live_samples_20261101_2039/0009.png"
+  ],
+  "tests/test_shop_tier_identity.py::test_pipeline_reads_current_stars_instead_of_copying_catalog_tier": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_shop_tier_identity.py::test_occluded_current_badge_withdraws_tier_confirmation": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_shop_tier_identity.py::test_source_change_requires_new_confirmation": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_artwork_candidate_safety.py::test_seed_is_retrieval_hint_not_identity_override": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_artwork_candidate_safety.py::test_frozen_card_cannot_be_confirmed_only_from_previous_identity": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_artwork_candidate_safety.py::test_blank_current_pixels_invalidate_even_correct_seed": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_card_motion.py::test_real_dragged_rider_is_outside_slots": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_card_motion.py::test_resting_board_card_does_not_become_dragged_card": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_card_motion.py::test_new_duos_shop_artwork_does_not_become_floating_card": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/live_log_20261104_3d904697/20261104_122312_df881a2b/*.png"
+  ],
+  "tests/test_card_previews.py::test_real_video_preview_is_not_assigned_to_hand": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/first_turn/*.png"
+  ],
+  "tests/test_card_previews.py::test_controls_and_small_cards_are_not_previews": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/first_turn/*.png"
+  ],
+  "tests/test_card_previews.py::test_spell_animation_glow_cannot_promote_small_shop_card_to_preview": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/first_turn/*.png"
+  ],
+  "tests/test_live_artwork_memory.py::test_frozen_current_pixels_supply_new_visual_evidence": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_live_artwork_memory.py::test_wrong_card_blank_and_unconfirmed_reference_cannot_recover_identity": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_live_artwork_memory.py::test_expiry_source_phase_and_clock_reset_reference": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_live_artwork_memory.py::test_ambiguous_family_is_not_selected": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_live_artwork_memory.py::test_unverified_special_variant_cannot_seed_visual_memory": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_live_match_scenes.py::test_reviewed_live_scenes": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+  ],
+  "tests/test_live_match_scenes.py::test_missing_result_label_cannot_confirm_end_of_match": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+  ],
+  "tests/test_live_match_scenes.py::test_hidden_choice_title_does_not_authorize_shopping": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+  ],
+  "tests/test_live_match_scenes.py::test_white_and_green_control_costs_are_not_catalog_defaults": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+  ],
+  "tests/test_live_match_scenes.py::test_outline_requires_multiple_sides_not_just_green_area": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+  ],
+  "tests/test_live_match_scenes.py::test_generic_choice_uses_current_positions_without_inventing_card_ids": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+  ],
+  "tests/test_live_match_scenes.py::test_unsupported_choice_layout_stays_unknown": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+  ],
+  "tests/test_live_match_scenes.py::test_strong_current_gold_does_not_need_a_stale_previous_budget": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+  ],
+  "tests/test_observer_integration.py::ObserverIntegrationTests::test_card_reference_validation": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_observer_integration.py::ObserverIntegrationTests::test_eight_gold_references_regression_not_holdout": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_observer_integration.py::ObserverIntegrationTests::test_explicit_review_maps_only_visually_confirmed_facts": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_observer_integration.py::ObserverIntegrationTests::test_known_screen_regression_not_holdout": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_observer_integration.py::ObserverIntegrationTests::test_panel_render": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_observer_integration.py::ObserverIntegrationTests::test_phase_rules_and_conflict": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_observer_integration.py::ObserverIntegrationTests::test_real_checkpoint_legal_action_and_live_block": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_observer_integration.py::ObserverIntegrationTests::test_screenshot_knowledge_does_not_promote_families_or_empty_hand": [
+    "vision_data/hearthstone_screen.png"
+  ],
+  "tests/test_shop_tier_identity.py::test_visible_tier_disambiguates_similar_artwork": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_shop_tier_identity.py::test_uncertain_or_remembered_tier_is_not_used_as_filter": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_shop_tier_identity.py::test_independent_live_crop_with_four_stars_keeps_its_family": [
+    "bg_data/vision_indexes/*/manifest.json",
+    "runs/dobota_video_20261103/purchase_play_dense/*.png"
+  ],
+  "tests/test_hand_play_validation.py::HandPlayTests::test_real_saved_reports": [
+    "runs/first_match/20261101_221008_ede3cd7a/*.json",
+    "runs/first_match/20261101_221320_b9aa7eef/*.json"
+  ],
+  "tests/test_buy_full_frame5.py::test_visible_spell_and_gold_survive_full_offline_observer": [
+    "tests/fixtures/buy_full/5.png"
+  ]
+}

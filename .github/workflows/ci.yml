@@ -19,6 +19,7 @@ jobs:
   python:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.10", "3.12"]
     steps:
@@ -31,4 +32,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build and install the extension in place
         run: pip install -e ".[test]"
-      - run: pytest -q
+      - name: Install OCR executable
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - run: pytest -q -rs

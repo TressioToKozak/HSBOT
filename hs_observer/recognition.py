@@ -1,5 +1,7 @@
 """Conservative OCR: ambiguous readings stay unknown, with raw evidence retained."""
 import re
+import os
+import shutil
 from collections import Counter
 from pathlib import Path
 
@@ -13,10 +15,21 @@ def unknown(reason):
 
 
 class NumberReader:
-    def __init__(self, tesseract=r"D:\Tesseract\tesseract.exe"):
-        if not Path(tesseract).is_file():
-            raise FileNotFoundError(tesseract)
-        pytesseract.pytesseract.tesseract_cmd = str(tesseract)
+    def __init__(self, tesseract=None):
+        # Respect an explicit path, then PATH, then the original Windows install.
+        requested = tesseract or os.environ.get("TESSERACT_CMD")
+        if requested:
+            resolved = shutil.which(str(requested))
+            if resolved is None and Path(requested).is_file():
+                resolved = str(Path(requested))
+        else:
+            resolved = shutil.which("tesseract")
+            legacy = Path(r"D:\Tesseract\tesseract.exe")
+            if resolved is None and legacy.is_file():
+                resolved = str(legacy)
+        if resolved is None:
+            raise FileNotFoundError(requested or "tesseract executable (install it or set TESSERACT_CMD)")
+        pytesseract.pytesseract.tesseract_cmd = resolved
         self.ocr_cache = PixelCache()
 
     def _ocr_data(self, image, config):
