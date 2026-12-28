@@ -157,6 +157,10 @@ def _diagnostic_run(args,journal):
                 except RuntimeError as error:
                     consecutive_errors+=1
                     journal.event('capture_unavailable',reason=str(error),input_sent=False)
+                    if live_executor is not None:
+                        live_executor.stop()
+                        journal.event('emergency_stop',reason='live_capture_lost',input_sent=False)
+                        break
                     if not continuous: raise
                     if consecutive_errors>=getattr(args,'max_errors',5):
                         journal.event('emergency_stop',reason='capture_error_limit',input_sent=False);break
@@ -435,6 +439,10 @@ def _diagnostic_run(args,journal):
                 journal.event('shadow_cycle', frame_id=frame_id, **report['shadow_cycle'])
             live_result=None
             if live_executor is not None:
+                if duration is not None and time.monotonic()-start >= duration:
+                    live_executor.stop()
+                    journal.event('emergency_stop', reason='duration_expired', input_sent=False)
+                    break
                 live_result=live_executor.step(
                     {**report, 'current_observation': ui_report['current_observation']},
                     frame_id, digest, hashlib.sha256(frame.tobytes()).hexdigest(), capture_clock,

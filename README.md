@@ -28,7 +28,7 @@ pozostałe modele są pominięte w repozytorium.
 ## Eksperymentalna integracja wejścia live (Windows)
 
 Domyślna diagnostyka i tryb lokalnego TavernGym pozostają bez zmian.
-Flaga `--live-input` włącza osobny wykonawca widocznego okna klienta.
+Flaga `--live-input` włącza osobnego wykonawcę widocznego okna klienta.
 Właściciel konta odpowiada za zgodność z zasadami gry; automatyzacja
 oficjalnego klienta bez autoryzacji może skutkować blokadą konta.
 
@@ -50,6 +50,10 @@ wymagany jest dotychczasowy pełny kontrakt i zgodny bieżący kontrakt UI.
 shadow-cycle i Duety nie mogą aktywować wejścia. Po wysłaniu polecenia
 następne wejście wymaga potwierdzonego skutku; po 15 sekundach bez takiego
 dowodu sesja zatrzymuje się. Nie ponawia niepewnego gestu.
+Po potwierdzonym przełączeniu zamrożenia kolejne przełączenie jest
+zablokowane do zaobserwowania walki. Jeśli obserwator pominie walkę,
+blokada pozostanie aktywna. Wybór czekania przez model nie uruchamia
+zastępczego kliknięcia. Utrata obrazu okna kończy sesję live.
 
 W katalogu sesji `runs/first_match/` znajdują się `events.jsonl`,
 `latest.json` i `summary.json` (pole `live_execution`). Rozróżniają próbę

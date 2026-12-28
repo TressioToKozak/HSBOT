@@ -54,6 +54,7 @@ class MouseController:
             "WindowFromPoint": ([W.POINT], W.HWND),
             "GetAncestor": ([W.HWND, W.UINT], W.HWND),
             "GetSystemMetrics": ([C.c_int], C.c_int),
+            "GetCursorPos": ([C.POINTER(W.POINT)], W.BOOL),
             "GetAsyncKeyState": ([C.c_int], C.c_short),
         }
         for name, (args, result) in signatures.items():
@@ -162,6 +163,14 @@ class MouseController:
                 self.stopped.wait(0.025)
                 self._check_running()
                 self._position(x, y)
+                if self.live_metadata is not None:
+                    expected, actual = W.POINT(round(x), round(y)), W.POINT()
+                    if (not self.user.ClientToScreen(self.hwnd, C.byref(expected))
+                            or not self.user.GetCursorPos(C.byref(actual))
+                            or (actual.x, actual.y) != (expected.x, expected.y)
+                            or self.user.GetAsyncKeyState(0x01) & 0x8000):
+                        raise RuntimeError("Cursor moved or left button already held")
+                    self._check_running()
                 self._send(0x0002)
                 self.left_down = True
                 self.stopped.wait(0.04)

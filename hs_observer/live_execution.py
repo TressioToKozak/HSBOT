@@ -56,7 +56,7 @@ def select_plan(report, frame_id, token, window_id, legacy_contract):
     """Choose the top-ranked confirmed, mapped plan, never the raw proposal."""
     moves = report.get('move_report', {})
     ranking = moves.get('selection', {}).get('ranking', [])
-    if moves.get('analysis_warning') or not ranking:
+    if moves.get('analysis_warning') or moves.get('analysis_error') or not ranking:
         return None
     candidates = {}
     for plan in [report.get('ui_intent_plan', {}), *report.get('ui_buy_intent_plans', []),
@@ -89,8 +89,18 @@ def select_plan(report, frame_id, token, window_id, legacy_contract):
                 candidates.setdefault(action, dict(action=action, command=command,
                                                     contract=None, source='legacy_gate'))
 
-    selected = next((row for row in ranking if type(row.get('action')) is int
-                     and row['action'] in candidates), None)
+    # A model-selected wait requires no mouse geometry. Never replace it
+    # with a lower-ranked toggle just because the toggle has a target.
+    choice = moves.get('selection', {}).get('selected') or {}
+    if (choice.get('action') == 0 and choice.get('status') == 'diagnostic_legal_ui_proposal'):
+        return dict(action=0, command=dict(kind='wait'), contract=None,
+                    source='model_wait', rank=choice.get('rank'))
+    eligible = [row for row in ranking if type(row.get('action')) is int
+                and row['action'] in candidates and row.get('legality') != 'illegal'
+                and (row.get('specific_play_validation') or {}).get('status') != 'illegal']
+    selected = next((row for row in eligible if row['action'] == choice.get('action')), None)
+    if selected is None and not choice:
+        selected = next(iter(eligible), None)
     if selected is None:
         return None
     return dict(candidates[selected['action']], rank=selected.get('rank'))
@@ -115,6 +125,7 @@ class LiveExecutionSession:
         self.pid = None
         self.pending = None
         self.last_digest = None
+        self.freeze_used = False
         self.controller = None
         self.stopped = False
         self.attempted = self.submitted = self.verified = 0
@@ -166,10 +177,16 @@ class LiveExecutionSession:
             if now - p['submitted_at'] > VERIFY_TIMEOUT:
                 self.stop()
                 return self._result('unverified_stop', 'effect_timeout', action=p['action'])
+            if (captured_at < p['submitted_at'] or not frame_token
+                    or state.get('client_evidence_frame') != frame_token
+                    or report.get('move_report', {}).get('analysis_warning')):
+                return self._result('pending', 'unbound_or_earlier_observation', action=p['action'])
             if digest == p['digest'] or not fresh:
                 return self._result('pending', 'awaiting_fresh_distinct_frame', action=p['action'])
             effect = self.verifier(p['state'], state, p['action'], ui_contract=p['contract'])
             if effect.get('status') == 'confirmed':
+                if p['action'] == 2:
+                    self.freeze_used = True
                 self.verified += 1
                 self.pending = None
                 self.last_digest = digest
@@ -184,19 +201,25 @@ class LiveExecutionSession:
             return self._result('blocked', 'capture_too_old')
         if digest == self.last_digest:
             return self._result('blocked', 'duplicate_frame')
+        if phase == 'combat' and state.get('client_evidence_frame') == frame_token and frame_token:
+            self.freeze_used = False
         if phase not in ('shopping', 'hero_selection', 'selection'):
             return self._result('blocked', 'not_an_action_phase')
-        if state.get('client_evidence_frame') != frame_token:
+        if not frame_token or state.get('client_evidence_frame') != frame_token:
             return self._result('blocked', 'unbound_current_observation')
         selected = select_plan(report, frame_id, frame_token, window['id'], self.legacy_contract)
         if selected is None:
             return self._result('blocked', 'no_confirmed_ranked_plan')
         action, command = selected['action'], selected['command']
+        if action == 2 and self.freeze_used:
+            return self._result('waiting', 'freeze_already_verified_this_phase', action=2)
         if command.get('kind') == 'wait':
             return self._result('waiting', 'model_chose_wait', action=action)
-        if (self.stop_requested() or self.clock() - captured_at > MAX_CAPTURE_AGE
-                or self.window_check(metadata) is not True):
-            return self._result('blocked', 'preflight_changed_or_stale')
+        if self.stop_requested() or self.window_check(metadata) is not True:
+            self.stop()
+            return self._result('stopped', 'preflight_window_or_stop')
+        if not 0 <= self.clock() - captured_at <= MAX_CAPTURE_AGE:
+            return self._result('blocked', 'capture_too_old')
         # Bind a fresh controller on every dispatch (window position can change
         # between frames), but never permit a different process in this session.
         try:
@@ -213,7 +236,8 @@ class LiveExecutionSession:
             before_input(dict(action=action, command=command, frame_id=frame_id,
                               pixel_sha256=digest, model_rank=selected['rank']))
         # Recheck after journaling: it can take time.
-        if self.stop_requested() or self.clock() - captured_at > MAX_CAPTURE_AGE:
+        if (self.stop_requested() or self.window_check(metadata) is not True
+                or not 0 <= self.clock() - captured_at <= MAX_CAPTURE_AGE):
             self.stop()
             return self._result('stopped', 'preflight_expired_before_dispatch')
         self.attempted += 1
