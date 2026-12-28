@@ -12,7 +12,7 @@ license = "MIT"
 dependencies = ["numpy"]
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest>=9.2,<10"]
 # TavernBench model runners (scoring needs none of these)
 bench = ["openai>=1.0", "httpx", "requests"]
 
@@ -27,7 +27,8 @@ features = ["pyo3/extension-module"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["python"]
+# Use the installed native package; python/ contains no Windows _core.pyd.
+pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100

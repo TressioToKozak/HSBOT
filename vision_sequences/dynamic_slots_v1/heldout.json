@@ -1,0 +1,28 @@
+{
+  "schema_version":1,
+  "scope":"Held-out for dynamic slot geometry, not for phase recognition. Frames are from one recorded game; no card identities are labels.",
+  "tolerance_pixels":25,
+  "label_source":"Visual review of object counts and approximate centers; test data only, not detector calibration",
+  "centers":{
+    "early":{"shop":[[680,399],[820,399],[960,399],[1100,399],[1240,399]],"board":[[960,593]],"hand":[]},
+    "tier4":{"shop":[[750,399],[890,399],[1030,399],[1170,399]],"board":[[610,593],[750,593],[890,593],[1030,593],[1170,593],[1310,593]],"hand":[[920,1005]]},
+    "frozen":{"shop":[[542,399],[682,399],[822,399],[962,399],[1102,399],[1242,399],[1382,399]],"board":[[540,593],[680,593],[820,593],[960,593],[1100,593],[1240,593],[1380,593]],"hand":[[920,1005]]}
+  },
+  "frames":[
+    {"group":"early","image":"runs/first_match/20261101_203538_6d3167fc/frame_00001.png","counts":{"shop":5,"board":1,"hand":0}},
+    {"group":"early","image":"runs/first_match/20261101_203538_6d3167fc/frame_00002.png","counts":{"shop":5,"board":1,"hand":0}},
+    {"group":"tier4","image":"runs/live_samples_20261101_2039/0009.png","counts":{"shop":4,"board":6,"hand":1}},
+    {"group":"tier4","image":"runs/live_samples_20261101_2039/0010.png","counts":{"shop":4,"board":6,"hand":1}},
+    {"group":"tier4","image":"runs/live_samples_20261101_2039/0011.png","counts":{"shop":4,"board":6,"hand":1}},
+    {"group":"tier4","image":"runs/live_samples_20261101_2039/0012.png","counts":{"shop":4,"board":6,"hand":1}},
+    {"group":"tier4","image":"runs/live_samples_20261101_2039/0013.png","counts":{"shop":4,"board":6,"hand":1}},
+    {"group":"tier4","image":"runs/live_samples_20261101_2039/0014.png","counts":{"shop":4,"board":6,"hand":1}},
+    {"group":"tier4","image":"runs/live_samples_20261101_2039/0015.png","counts":{"shop":4,"board":6,"hand":1}},
+    {"group":"tier4","image":"runs/live_samples_20261101_2039/0016.png","counts":{"shop":4,"board":6,"hand":1}},
+    {"group":"tier4","image":"runs/live_samples_20261101_2039/0017.png","counts":{"shop":4,"board":6,"hand":1}},
+    {"group":"frozen","image":"runs/first_match/20261101_205444_3413ea94/frame_00003.png","counts":{"shop":7,"board":7,"hand":1}},
+    {"group":"frozen","image":"runs/first_match/20261101_205444_3413ea94/frame_00004.png","counts":{"shop":7,"board":7,"hand":1}},
+    {"group":"frozen","image":"runs/first_match/20261101_205444_3413ea94/frame_00005.png","counts":{"shop":7,"board":7,"hand":1}},
+    {"group":"frozen","image":"runs/first_match/20261101_205444_3413ea94/frame_00006.png","counts":{"shop":7,"board":7,"hand":1}}
+  ]
+}

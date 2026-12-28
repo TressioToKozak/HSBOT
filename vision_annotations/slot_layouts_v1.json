@@ -1,0 +1,22 @@
+{
+  "schema_version":1,
+  "description":"Reczne sprawdzenie geometrii widocznych rzedow zapisanych screenshotow. Bez identyfikatorow kart, wariantow i niewidocznych kart reki. Wspolrzedne kanoniczne detektora, nie ekranu.",
+  "frames":[
+    {"image":"vision_data/live_shopping_t4_20261101.png","areas":{
+      "shop":{"complete":true,"boxes":[[269,40,130,190],[409,40,130,190],[549,40,130,190],[689,40,130,190]]},
+      "board":{"complete":true,"boxes":[[139,5,130,180],[279,5,130,180],[419,5,130,180],[559,5,130,180],[699,5,130,180],[839,5,130,180]]},
+      "hand":{"complete":false,"boxes":[[510,5,220,145]]}}},
+    {"image":"vision_data/live_shopping_t4_next_20261101.png","areas":{
+      "shop":{"complete":true,"boxes":[[269,40,130,190],[409,40,130,190],[549,40,130,190],[689,40,130,190]]},
+      "board":{"complete":true,"boxes":[[139,5,130,180],[279,5,130,180],[419,5,130,180],[559,5,130,180],[699,5,130,180],[839,5,130,180]]},
+      "hand":{"complete":false,"boxes":[[510,5,220,145]]}}},
+    {"image":"vision_data/live_frozen_shop_20261101.png","areas":{
+      "shop":{"complete":true,"boxes":[[60,40,130,190],[200,40,130,190],[340,40,130,190],[480,40,130,190],[620,40,130,190],[760,40,130,190],[900,40,130,190]]},
+      "board":{"complete":true,"boxes":[[64,5,130,180],[204,5,130,180],[344,5,130,180],[484,5,130,180],[624,5,130,180],[764,5,130,180],[904,5,130,180]]},
+      "hand":{"complete":false,"boxes":[[510,5,220,145]]}}},
+    {"image":"vision_data/live_frozen_shop_next_20261101.png","areas":{
+      "shop":{"complete":true,"boxes":[[60,40,130,190],[200,40,130,190],[340,40,130,190],[480,40,130,190],[620,40,130,190],[760,40,130,190],[900,40,130,190]]},
+      "board":{"complete":true,"boxes":[[64,5,130,180],[204,5,130,180],[344,5,130,180],[484,5,130,180],[624,5,130,180],[764,5,130,180],[904,5,130,180]]},
+      "hand":{"complete":false,"boxes":[[510,5,220,145]]}}}
+  ]
+}

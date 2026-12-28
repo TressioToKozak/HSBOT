@@ -1,0 +1,28 @@
+{
+  "reference_size": [1920, 1080],
+  "scene_references": [
+    {"phase":"lobby", "image":"vision_data/diagnostic_menu_20261101.png", "anchors":[[550,0,400,60],[1330,150,240,60]]},
+    {"phase":"hero_selection", "image":"vision_data/diagnostic_hero_selection_20261101.png", "anchors":[[790,115,350,40],[320,45,110,30]]}
+  ],
+  "regions": {
+    "gold": [1226, 979, 77, 37],
+    "health": [1005, 879, 54, 49],
+    "armor": [1008, 823, 48, 51],
+    "tavern": [856, 198, 53, 53],
+    "shop": [417, 264, 1059, 242],
+    "board": [411, 498, 1059, 249],
+    "hand": [520, 930, 680, 150],
+    "hero": [881, 747, 157, 168],
+    "refresh_price": [1106, 123, 43, 45],
+    "upgrade_price": [765, 128, 45, 48]
+  },
+  "controls": {
+    "refresh": [1070, 118, 105, 157],
+    "freeze": [1198, 104, 81, 144],
+    "upgrade": [736, 129, 100, 140]
+  },
+  "visual_references": [
+    {"field": "tavern", "value": 1, "image": "vision_data/hearthstone_screen.png", "rect": [856, 198, 53, 53]},
+    {"field": "phase", "value": "shopping", "image": "vision_data/hearthstone_screen.png", "rect": [899, 108, 390, 164]}
+  ]
+}

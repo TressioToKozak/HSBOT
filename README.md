@@ -1,3 +1,32 @@
+# HSBOT
+
+Agent BC+GRU do lokalnych rozgrywek w TavernGym. Projekt bazuje na
+[AutoTavern](https://github.com/MCG-NJU/AutoTavern). Model ocenia 245 akcji,
+a symulator sprawdza ich legalność i rozstrzyga walki.
+
+## Start w Windows PowerShell
+
+Do kompilacji rozszerzenia TavernGym potrzebujesz Pythona 3.13, Rust z rustup
+i narzędzi kompilacji MSVC. Uruchom w katalogu repozytorium.
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e . torch opencv-python pytesseract mss
+.\.venv\Scripts\python.exe .\autonomous_demo.py --gym --seed 1701
+```
+
+Ta komenda rozgrywa partię w DRY_RUN. Model znajduje się w
+`runs/partial_agent/20261101_184721_b0395294/student.pt`.
+Do testu z fizycznym kursorem wyłącznie we własnym oknie AutoTavern użyj
+`--gym --sendinput --seed 1701`. Zatrzymanie działa przez Escape lub plik
+`runs/STOP_AUTONOMOUS_DEMO`. Hearthstone nie jest wymagany.
+
+Obserwator obrazu jest osobnym trybem diagnostycznym. Pełne testy wizyjne
+wymagają lokalnych zrzutów, sesji, katalogu grafik i OCR. Te dane oraz
+pozostałe modele są pominięte w repozytorium.
+
+## Dokumentacja źródłowa AutoTavern
+
 <a name="top"></a>
 
 <p align="center">

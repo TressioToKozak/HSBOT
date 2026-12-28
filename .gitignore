@@ -48,3 +48,16 @@ guard-*.json
 *.npz
 *.npy
 *.pkl
+
+# Immutable Battlegrounds source snapshots and downloaded visual assets
+/bg_data/
+
+# Local screenshots, recordings and training reports
+/vision_data/**/*.png
+/vision_sequences/**/*.png
+/tests/fixtures/buy_full/*.png
+/tests/fixtures/buy_stream/*.png
+/training_cycle.txt
+/training_results.csv
+*.mp4
+*.mkv

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "input_kind": "labelled_fixture",
+  "session_id": "synthetic-demo",
+  "timestamp_kind": "synthetic_replay_clock",
+  "frames": [
+    {
+      "id": "fixture-0",
+      "timestamp": "2026-11-01T12:00:00+01:00",
+      "image": "frame_00.png",
+      "observation": "observation_00.json"
+    },
+    {
+      "id": "fixture-1",
+      "timestamp": "2026-11-01T12:00:01+01:00",
+      "image": "frame_01.png",
+      "observation": "observation_01.json"
+    },
+    {
+      "id": "fixture-2",
+      "timestamp": "2026-11-01T12:00:02+01:00",
+      "image": "frame_02.png",
+      "observation": "observation_02.json"
+    },
+    {
+      "id": "fixture-3",
+      "timestamp": "2026-11-01T12:00:03+01:00",
+      "image": "frame_03.png",
+      "observation": "observation_03.json"
+    },
+    {
+      "id": "fixture-4",
+      "timestamp": "2026-11-01T12:00:04+01:00",
+      "image": "frame_04.png",
+      "observation": "observation_04.json"
+    },
+    {
+      "id": "fixture-5",
+      "timestamp": "2026-11-01T12:00:05+01:00",
+      "image": "frame_05.png",
+      "observation": "observation_05.json"
+    },
+    {
+      "id": "fixture-6",
+      "timestamp": "2026-11-01T12:00:06+01:00",
+      "image": "frame_06.png",
+      "observation": "observation_06.json"
+    },
+    {
+      "id": "fixture-7",
+      "timestamp": "2026-11-01T12:00:07+01:00",
+      "image": "frame_07.png",
+      "observation": "observation_07.json"
+    }
+  ]
+}

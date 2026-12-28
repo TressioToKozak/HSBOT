@@ -1,0 +1,1483 @@
+{
+  "schema_version": 1,
+  "frame_sha256": "b6908ba1d538eabdf193b8a39f5f79ddd900c6a9af752f13bd99c2859b971f3c",
+  "instructions": "Potwierdz tylko sprawdzone fakty. Nie zmieniaj unknown na zero. Nie podawaj bazowych statystyk zamiast widocznych.",
+  "reconstruction": {
+    "schema_version": 2,
+    "fields": {
+      "gold": {
+        "value": [
+          3,
+          3
+        ],
+        "status": "confirmed",
+        "source": "screen",
+        "reason": "Niemal identyczny wzorzec; bez gwarancji dla nowych animacji",
+        "evidence": [
+          {
+            "label": "0/10",
+            "mean_absolute_error": 44.76708984375
+          },
+          {
+            "label": "0/6",
+            "mean_absolute_error": 40.17841720581055
+          },
+          {
+            "label": "17/20",
+            "mean_absolute_error": 56.01533126831055
+          },
+          {
+            "label": "20/15",
+            "mean_absolute_error": 50.06415939331055
+          },
+          {
+            "label": "3/3",
+            "mean_absolute_error": 0.0
+          },
+          {
+            "label": "3/6",
+            "mean_absolute_error": 40.86640548706055
+          },
+          {
+            "label": "7/12",
+            "mean_absolute_error": 42.70283126831055
+          },
+          {
+            "label": "9/12",
+            "mean_absolute_error": 47.265724182128906
+          }
+        ],
+        "calibrated_probability": null
+      },
+      "health": {
+        "value": 30,
+        "status": "confirmed",
+        "source": "screen",
+        "reason": "Zgodne warianty OCR; wymaga walidacji na nowych klatkach",
+        "evidence": [
+          {
+            "text": "30",
+            "confidence": 95.0,
+            "valid": true,
+            "psm": 7
+          },
+          {
+            "text": "30",
+            "confidence": 0.0,
+            "valid": true,
+            "psm": 8
+          },
+          {
+            "text": "30",
+            "confidence": 95.0,
+            "valid": true,
+            "psm": 7
+          },
+          {
+            "text": "30",
+            "confidence": 96.0,
+            "valid": true,
+            "psm": 8
+          }
+        ],
+        "calibrated_probability": null
+      },
+      "armor": {
+        "value": 16,
+        "status": "confirmed",
+        "source": "screen",
+        "reason": "Zgodne warianty OCR; wymaga walidacji na nowych klatkach",
+        "evidence": [
+          {
+            "text": "",
+            "confidence": -1,
+            "valid": false,
+            "psm": 7
+          },
+          {
+            "text": "16",
+            "confidence": 95.0,
+            "valid": true,
+            "psm": 8
+          },
+          {
+            "text": "",
+            "confidence": -1,
+            "valid": false,
+            "psm": 7
+          },
+          {
+            "text": "16",
+            "confidence": 91.0,
+            "valid": true,
+            "psm": 8
+          }
+        ],
+        "calibrated_probability": null
+      },
+      "tavern": {
+        "value": 1,
+        "status": "confirmed",
+        "source": "screen",
+        "reason": "Niemal identyczny wzorzec; bez gwarancji dla nowych animacji",
+        "evidence": [
+          {
+            "label": 1,
+            "mean_absolute_error": 0.0
+          }
+        ],
+        "calibrated_probability": null
+      },
+      "refresh_price": {
+        "value": 1,
+        "status": "confirmed",
+        "source": "assistant_visual_inspection",
+        "reason": "Cyfra 1 na przycisku odswiezania, x1127 y151",
+        "evidence": [
+          "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+        ],
+        "calibrated_probability": null
+      },
+      "upgrade_price": {
+        "value": 5,
+        "status": "confirmed",
+        "source": "assistant_visual_inspection",
+        "reason": "Cyfra 5 na przycisku ulepszenia, x789 y151",
+        "evidence": [
+          "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+        ],
+        "calibrated_probability": null
+      }
+    },
+    "phase": {
+      "value": "shopping",
+      "status": "confirmed",
+      "source": "screen",
+      "reason": "Niemal identyczny wzorzec; bez gwarancji dla nowych animacji",
+      "evidence": [
+        {
+          "label": "shopping",
+          "mean_absolute_error": 0.0
+        }
+      ],
+      "calibrated_probability": null
+    },
+    "client_version": {
+      "value": null,
+      "status": "unknown",
+      "source": "screen",
+      "reason": "Wersja klienta nie jest widoczna",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "hero": {
+      "identity": {
+        "value": null,
+        "status": "unknown",
+        "source": "screen",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "name": {
+        "value": "Greybough",
+        "status": "uncertain",
+        "source": "screen",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "family": {
+        "value": "TB_BaconShop_HERO_95",
+        "status": "uncertain",
+        "source": "screen",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "reason": "Portret i skin wymagaja potwierdzenia dokladnego bohatera"
+    },
+    "zones": {
+      "shop": {
+        "cards": [
+          {
+            "visual_order": {
+              "value": 0,
+              "status": "confirmed",
+              "source": "screen",
+              "reason": "Kolejnosc wykrytych prostokatow od lewej; nie jest indeksem slotu",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "slot": {
+              "value": 0,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Kolejnosc czterech w pelni widocznych obiektow od lewej",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "present": {
+              "value": true,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Obiekt widoczny na ekranie",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "identity": {
+              "value": "BG29_888",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Ilustracja i rama porownane z lokalnymi grafikami Battlegrounds",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "family": {
+              "value": "BG29_888",
+              "status": "uncertain",
+              "source": "screen",
+              "reason": "Ilustracja SIFT/RANSAC; wariant i statystyki nieznane, nie podawaj do PPO",
+              "evidence": [
+                {
+                  "hsbg_id": 113346,
+                  "name": "Glim Guardian",
+                  "inliers": 38,
+                  "matches": 38,
+                  "coverage": 0.13303987268553152
+                }
+              ],
+              "calibrated_probability": null
+            },
+            "name": {
+              "value": "Glim Guardian",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Tozsamosc zweryfikowana wizualnie wzgledem pobranej grafiki",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "kind": {
+              "value": "minion",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Widoczna rama stronnika lub zaklecia",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "golden": {
+              "value": false,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Zwykla srebrna rama, bez zlotej ramy wariantu",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "attack": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Bezposredni odczyt widocznej cyfry ataku",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "health": {
+              "value": 4,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Bezposredni odczyt widocznej cyfry zdrowia; nie ustala maksymalnego HP",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "max_health": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Brak odczytu maksymalnego zdrowia",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "cost": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Brak zgodnych odczytow OCR",
+              "evidence": [
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 8
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 8
+                }
+              ],
+              "calibrated_probability": null
+            },
+            "tier": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Jedna gwiazdka na odznace obiektu",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "attached_count": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "shield_hits": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "keywords": {
+              "TAUNT": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "DIVINE_SHIELD": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "WINDFURY": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "REBORN": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "VENOMOUS": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "POISONOUS": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "STEALTH": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "MAGNETIC": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "MEGA_WINDFURY": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "CLEAVE": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "IMMUNE": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "IMMUNE_ATTACKING": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              }
+            },
+            "modifiers": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Modyfikatory bez tooltipu lub historii nie sa rozstrzygniete",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "bbox": [
+              268,
+              40,
+              130,
+              190
+            ]
+          },
+          {
+            "visual_order": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "screen",
+              "reason": "Kolejnosc wykrytych prostokatow od lewej; nie jest indeksem slotu",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "slot": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Kolejnosc czterech w pelni widocznych obiektow od lewej",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "present": {
+              "value": true,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Obiekt widoczny na ekranie",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "identity": {
+              "value": "BG20_100",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Ilustracja i rama porownane z lokalnymi grafikami Battlegrounds",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "family": {
+              "value": "BG20_100",
+              "status": "uncertain",
+              "source": "screen",
+              "reason": "Ilustracja SIFT/RANSAC; wariant i statystyki nieznane, nie podawaj do PPO",
+              "evidence": [
+                {
+                  "hsbg_id": 70143,
+                  "name": "Razorfen Geomancer",
+                  "inliers": 7,
+                  "matches": 7,
+                  "coverage": 0.06066058917270845
+                }
+              ],
+              "calibrated_probability": null
+            },
+            "name": {
+              "value": "Razorfen Geomancer",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Tozsamosc zweryfikowana wizualnie wzgledem pobranej grafiki",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "kind": {
+              "value": "minion",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Widoczna rama stronnika lub zaklecia",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "golden": {
+              "value": false,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Zwykla srebrna rama, bez zlotej ramy wariantu",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "attack": {
+              "value": 2,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Bezposredni odczyt widocznej cyfry ataku",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "health": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Bezposredni odczyt widocznej cyfry zdrowia; nie ustala maksymalnego HP",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "max_health": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Brak odczytu maksymalnego zdrowia",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "cost": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Brak zgodnych odczytow OCR",
+              "evidence": [
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 8
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 8
+                }
+              ],
+              "calibrated_probability": null
+            },
+            "tier": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Jedna gwiazdka na odznace obiektu",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "attached_count": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "shield_hits": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "keywords": {
+              "TAUNT": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "DIVINE_SHIELD": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "WINDFURY": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "REBORN": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "VENOMOUS": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "POISONOUS": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "STEALTH": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "MAGNETIC": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "MEGA_WINDFURY": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "CLEAVE": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "IMMUNE": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "IMMUNE_ATTACKING": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              }
+            },
+            "modifiers": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Modyfikatory bez tooltipu lub historii nie sa rozstrzygniete",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "bbox": [
+              408,
+              40,
+              130,
+              190
+            ]
+          },
+          {
+            "visual_order": {
+              "value": 2,
+              "status": "confirmed",
+              "source": "screen",
+              "reason": "Kolejnosc wykrytych prostokatow od lewej; nie jest indeksem slotu",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "slot": {
+              "value": 2,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Kolejnosc czterech w pelni widocznych obiektow od lewej",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "present": {
+              "value": true,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Obiekt widoczny na ekranie",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "identity": {
+              "value": "BG29_888",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Ilustracja i rama porownane z lokalnymi grafikami Battlegrounds",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "family": {
+              "value": "BG29_888",
+              "status": "uncertain",
+              "source": "screen",
+              "reason": "Ilustracja SIFT/RANSAC; wariant i statystyki nieznane, nie podawaj do PPO",
+              "evidence": [
+                {
+                  "hsbg_id": 113346,
+                  "name": "Glim Guardian",
+                  "inliers": 36,
+                  "matches": 36,
+                  "coverage": 0.13304941483118957
+                }
+              ],
+              "calibrated_probability": null
+            },
+            "name": {
+              "value": "Glim Guardian",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Tozsamosc zweryfikowana wizualnie wzgledem pobranej grafiki",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "kind": {
+              "value": "minion",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Widoczna rama stronnika lub zaklecia",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "golden": {
+              "value": false,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Zwykla srebrna rama, bez zlotej ramy wariantu",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "attack": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Bezposredni odczyt widocznej cyfry ataku",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "health": {
+              "value": 4,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Bezposredni odczyt widocznej cyfry zdrowia; nie ustala maksymalnego HP",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "max_health": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Brak odczytu maksymalnego zdrowia",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "cost": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Brak zgodnych odczytow OCR",
+              "evidence": [
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 8
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 8
+                }
+              ],
+              "calibrated_probability": null
+            },
+            "tier": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Jedna gwiazdka na odznace obiektu",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "attached_count": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "shield_hits": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "keywords": {
+              "TAUNT": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "DIVINE_SHIELD": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "WINDFURY": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "REBORN": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "VENOMOUS": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "POISONOUS": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "STEALTH": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "MAGNETIC": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "MEGA_WINDFURY": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "CLEAVE": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "IMMUNE": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "IMMUNE_ATTACKING": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              }
+            },
+            "modifiers": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Modyfikatory bez tooltipu lub historii nie sa rozstrzygniete",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "bbox": [
+              548,
+              40,
+              130,
+              190
+            ]
+          },
+          {
+            "visual_order": {
+              "value": 3,
+              "status": "confirmed",
+              "source": "screen",
+              "reason": "Kolejnosc wykrytych prostokatow od lewej; nie jest indeksem slotu",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "slot": {
+              "value": 3,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Kolejnosc czterech w pelni widocznych obiektow od lewej",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "present": {
+              "value": true,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Obiekt widoczny na ekranie",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "identity": {
+              "value": "BG28_503",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Ilustracja i rama porownane z lokalnymi grafikami Battlegrounds",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "family": {
+              "value": "BG28_503",
+              "status": "uncertain",
+              "source": "screen",
+              "reason": "Ilustracja SIFT/RANSAC; wariant i statystyki nieznane, nie podawaj do PPO",
+              "evidence": [
+                {
+                  "hsbg_id": 103791,
+                  "name": "Fortify",
+                  "inliers": 9,
+                  "matches": 11,
+                  "coverage": 0.05007600679889616
+                }
+              ],
+              "calibrated_probability": null
+            },
+            "name": {
+              "value": "Fortify",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Tozsamosc zweryfikowana wizualnie wzgledem pobranej grafiki",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "kind": {
+              "value": "spell",
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Widoczna rama stronnika lub zaklecia",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "golden": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Ilustracja nie rozstrzyga wariantu",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "attack": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Brak zgodnych odczytow OCR",
+              "evidence": [
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 8
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 8
+                }
+              ],
+              "calibrated_probability": null
+            },
+            "health": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Brak zgodnych odczytow OCR",
+              "evidence": [
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "4",
+                  "confidence": 10.0,
+                  "valid": true,
+                  "psm": 8
+                },
+                {
+                  "text": "",
+                  "confidence": -1,
+                  "valid": false,
+                  "psm": 7
+                },
+                {
+                  "text": "4",
+                  "confidence": 0.0,
+                  "valid": true,
+                  "psm": 8
+                }
+              ],
+              "calibrated_probability": null
+            },
+            "max_health": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Brak odczytu maksymalnego zdrowia",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "cost": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Widoczna cyfra 1 na znaczniku ceny zaklecia",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "tier": {
+              "value": 1,
+              "status": "confirmed",
+              "source": "assistant_visual_inspection",
+              "reason": "Jedna gwiazdka na odznace obiektu",
+              "evidence": [
+                "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+              ],
+              "calibrated_probability": null
+            },
+            "attached_count": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "shield_hits": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "keywords": {
+              "TAUNT": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "DIVINE_SHIELD": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "WINDFURY": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "REBORN": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "VENOMOUS": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "POISONOUS": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "STEALTH": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "MAGNETIC": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "MEGA_WINDFURY": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "CLEAVE": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "IMMUNE": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              },
+              "IMMUNE_ATTACKING": {
+                "value": null,
+                "status": "unknown",
+                "source": "screen",
+                "reason": "",
+                "evidence": [],
+                "calibrated_probability": null
+              }
+            },
+            "modifiers": {
+              "value": null,
+              "status": "unknown",
+              "source": "screen",
+              "reason": "Modyfikatory bez tooltipu lub historii nie sa rozstrzygniete",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "bbox": [
+              688,
+              40,
+              130,
+              190
+            ]
+          }
+        ],
+        "count": {
+          "value": 4,
+          "status": "confirmed",
+          "source": "assistant_visual_inspection",
+          "reason": "Cztery obiekty sklepu, wszystkie widoczne w tej klatce",
+          "evidence": [
+            "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+          ],
+          "calibrated_probability": null
+        },
+        "complete": {
+          "value": true,
+          "status": "confirmed",
+          "source": "assistant_visual_inspection",
+          "reason": "Sprawdzono cala strefe sklepu; nie jest to wynik samej liczby detekcji",
+          "evidence": [
+            "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+          ],
+          "calibrated_probability": null
+        },
+        "capacity": 8,
+        "reason": "Brak dowodu pelnego pokrycia; zero detekcji nie oznacza pustej strefy"
+      },
+      "board": {
+        "cards": [],
+        "count": {
+          "value": 0,
+          "status": "confirmed",
+          "source": "assistant_visual_inspection",
+          "reason": "Cala strefa planszy odslonieta, bez jednostek i nakladek",
+          "evidence": [
+            "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+          ],
+          "calibrated_probability": null
+        },
+        "complete": {
+          "value": true,
+          "status": "confirmed",
+          "source": "assistant_visual_inspection",
+          "reason": "Jednorazowa kontrola widocznej planszy tej konkretnej klatki",
+          "evidence": [
+            "vision_data/hearthstone_screen.png; exact pixel hash in this file"
+          ],
+          "calibrated_probability": null
+        },
+        "capacity": 7,
+        "reason": "Brak dowodu pelnego pokrycia; zero detekcji nie oznacza pustej strefy"
+      },
+      "hand": {
+        "cards": [],
+        "count": {
+          "value": null,
+          "status": "unknown",
+          "source": "screen",
+          "reason": "",
+          "evidence": [],
+          "calibrated_probability": null
+        },
+        "complete": {
+          "value": null,
+          "status": "unknown",
+          "source": "screen",
+          "reason": "",
+          "evidence": [],
+          "calibrated_probability": null
+        },
+        "capacity": 10,
+        "reason": "Brak dowodu pelnego pokrycia; zero detekcji nie oznacza pustej strefy"
+      }
+    },
+    "controls": {
+      "refresh": {
+        "enabled": {
+          "value": true,
+          "status": "uncertain",
+          "source": "screen",
+          "reason": "Heurystyka zielonego obrysu; nie potwierdza legalnosci",
+          "evidence": [
+            {
+              "green_fraction": 0.07236882013952077
+            }
+          ],
+          "calibrated_probability": null
+        }
+      },
+      "freeze": {
+        "enabled": {
+          "value": true,
+          "status": "uncertain",
+          "source": "screen",
+          "reason": "Heurystyka zielonego obrysu; nie potwierdza legalnosci",
+          "evidence": [
+            {
+              "green_fraction": 0.05709876543209876
+            }
+          ],
+          "calibrated_probability": null
+        }
+      },
+      "upgrade": {
+        "enabled": {
+          "value": true,
+          "status": "uncertain",
+          "source": "screen",
+          "reason": "Heurystyka zielonego obrysu; nie potwierdza legalnosci",
+          "evidence": [
+            {
+              "green_fraction": 0.014714285714285714
+            }
+          ],
+          "calibrated_probability": null
+        }
+      }
+    },
+    "rules": {},
+    "source": "screen"
+  },
+  "reviewer": "assistant_visual_inspection_of_saved_screenshot; not automatic OCR"
+}

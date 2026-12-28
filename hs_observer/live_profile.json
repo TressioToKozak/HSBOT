@@ -1,0 +1,29 @@
+{
+  "reference_size":[1920,1080],
+  "white_hud":["gold","armor","refresh_price","upgrade_price","freeze_price"],
+  "ocr_workers":3,
+  "defer_card_identity":true,
+  "use_gold_templates":false,
+  "tight_control_digits":true,
+  "read_card_stats":false,
+  "tier_components":true,
+  "regions":{
+    "gold":[1226,979,77,37],"health":[1005,879,54,49],"armor":[1020,835,26,30],
+    "tavern":[856,198,53,53],"refresh_price":[1106,123,43,45],"upgrade_price":[765,129,47,46],"freeze_price":[1220,111,37,40],
+    "shop":[417,264,1059,242],"board":[411,498,1059,249],"hand":[520,930,680,150],"hero":[881,747,157,168]
+  },
+  "controls":{"refresh":[1070,118,105,157],"freeze":[1198,104,81,144],"upgrade":[736,129,100,140]},
+  "visual_references":[],
+  "scene_references":[
+    {"phase":"lobby","image":"vision_data/diagnostic_menu_20261101.png","anchors":[[550,0,400,60],[1330,150,240,60]]},
+    {"phase":"hero_selection","image":"vision_data/diagnostic_hero_selection_20261101.png","anchors":[[790,115,350,40],[320,45,110,30]]},
+    {"phase":"selection","image":"vision_data/live_trinket_20261101.png","anchors":[[790,190,370,55],[360,235,40,170]]},
+    {"phase":"shopping","image":"vision_data/live_shopping_20261101.png","anchors":[[920,100,80,28],[1095,180,65,55]],"max_error":4},
+    {"phase":"shopping","image":"vision_data/live_frozen_shop_20261101.png","anchors":[[920,100,80,28],[1095,180,65,55]],"max_error":4},
+    {"phase":"combat","image":"vision_data/live_combat_20261101.png","anchors":[[360,60,100,140],[1390,50,120,130]]}
+  ],
+  "enabled_control_references":[
+    {"name":"freeze","image":"vision_data/live_shopping_20261101.png","rect":[1198,104,81,144],"cost":0},
+    {"name":"freeze","image":"vision_data/live_frozen_shop_20261101.png","rect":[1198,104,81,144],"cost":0}
+  ]
+}

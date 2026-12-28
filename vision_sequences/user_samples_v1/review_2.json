@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "frame_sha256": "43377145d6c7cd24e983cfac23befe596841378d9c6470aa0b91e2bf8d652b7a",
+  "merge_with_observation": true,
+  "reviewer": "assistant visual inspection of user attachment; not automatic OCR",
+  "reconstruction": {
+    "schema_version": 2,
+    "fields": {
+      "gold": {
+        "value": [
+          11,
+          10
+        ],
+        "status": "confirmed",
+        "source": "assistant_visual_review_user_attachment",
+        "reason": "Visible resource text in attached image",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "health": {
+        "value": 10,
+        "status": "confirmed",
+        "source": "assistant_visual_review_user_attachment",
+        "reason": "Visible health number on lower hero",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "armor": {
+        "value": 5,
+        "status": "confirmed",
+        "source": "assistant_visual_review_user_attachment",
+        "reason": "Visible armor number; absence of shield is not zero",
+        "evidence": [],
+        "calibrated_probability": null
+      }
+    },
+    "phase": {
+      "value": "shopping",
+      "status": "confirmed",
+      "source": "assistant_visual_review_user_attachment",
+      "reason": "Shop layout or explicit Current Combat label",
+      "evidence": [],
+      "calibrated_probability": null
+    }
+  }
+}

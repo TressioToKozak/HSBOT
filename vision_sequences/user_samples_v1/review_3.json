@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "frame_sha256": "7160d1b8bb403a553da623100306b8c18bc4695d4f4c677a61f7464b041b24e4",
+  "merge_with_observation": true,
+  "reviewer": "assistant visual inspection of user attachment; not automatic OCR",
+  "reconstruction": {
+    "schema_version": 2,
+    "fields": {
+      "gold": {
+        "value": [
+          0,
+          10
+        ],
+        "status": "confirmed",
+        "source": "assistant_visual_review_user_attachment",
+        "reason": "Visible resource text",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "health": {
+        "value": 5,
+        "status": "confirmed",
+        "source": "assistant_visual_review_user_attachment",
+        "reason": "Visible health number on lower hero",
+        "evidence": [],
+        "calibrated_probability": null
+      }
+    },
+    "phase": {
+      "value": "combat",
+      "status": "confirmed",
+      "source": "assistant_visual_review_user_attachment",
+      "reason": "Explicit Current Combat label and fighting board layout",
+      "evidence": [],
+      "calibrated_probability": null
+    }
+  }
+}

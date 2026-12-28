@@ -1,0 +1,520 @@
+{
+  "schema_version": 2,
+  "source": "synthetic_fixture",
+  "client_version": {
+    "value": null,
+    "status": "unknown",
+    "source": "screen",
+    "reason": "",
+    "evidence": [],
+    "calibrated_probability": null
+  },
+  "phase": {
+    "value": "shopping",
+    "status": "confirmed",
+    "source": "synthetic_ground_truth_fixture",
+    "reason": "",
+    "evidence": [],
+    "calibrated_probability": null
+  },
+  "fields": {
+    "gold": {
+      "value": 5,
+      "status": "confirmed",
+      "source": "synthetic_ground_truth_fixture",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "health": {
+      "value": 30,
+      "status": "confirmed",
+      "source": "synthetic_ground_truth_fixture",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "armor": {
+      "value": 16,
+      "status": "confirmed",
+      "source": "synthetic_ground_truth_fixture",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "tavern": {
+      "value": 1,
+      "status": "confirmed",
+      "source": "synthetic_ground_truth_fixture",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "turn": {
+      "value": 2,
+      "status": "confirmed",
+      "source": "synthetic_ground_truth_fixture",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    }
+  },
+  "hero": {
+    "identity": {
+      "value": null,
+      "status": "unknown",
+      "source": "screen",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "name": {
+      "value": null,
+      "status": "unknown",
+      "source": "screen",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "powers": [
+      {
+        "identity": {
+          "value": null,
+          "status": "unknown",
+          "source": "screen",
+          "reason": "",
+          "evidence": [],
+          "calibrated_probability": null
+        }
+      }
+    ]
+  },
+  "zones": {
+    "shop": {
+      "cards": [
+        {
+          "track_id": {
+            "value": "unit-B",
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "identity_continuity": {
+            "value": true,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "slot": {
+            "value": 0,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "present": {
+            "value": true,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "identity": {
+            "value": null,
+            "status": "unknown",
+            "source": "screen",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "name": {
+            "value": null,
+            "status": "unknown",
+            "source": "screen",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "kind": {
+            "value": "minion",
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "golden": {
+            "value": null,
+            "status": "unknown",
+            "source": "screen",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "attack": {
+            "value": 2,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "health": {
+            "value": 1,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "max_health": {
+            "value": 1,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "tier": {
+            "value": 1,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "attached_count": {
+            "value": 0,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "shield_hits": {
+            "value": 0,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "locked": {
+            "value": 0,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "cost": {
+            "value": 0,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "temporary": {
+            "value": false,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "combined": {
+            "value": false,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "frozen_or_doomed": {
+            "value": false,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "kept": {
+            "value": false,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "marked": {
+            "value": false,
+            "status": "confirmed",
+            "source": "synthetic_ground_truth_fixture",
+            "reason": "",
+            "evidence": [],
+            "calibrated_probability": null
+          },
+          "keywords": {
+            "TAUNT": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "DIVINE_SHIELD": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "WINDFURY": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "REBORN": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "VENOMOUS": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "POISONOUS": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "STEALTH": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "MAGNETIC": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "MEGA_WINDFURY": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "CLEAVE": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "IMMUNE": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "IMMUNE_ATTACKING": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            }
+          },
+          "tribes": {
+            "BEAST": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "DEMON": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "DRAGON": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "ELEMENTAL": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "MECHANICAL": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "MURLOC": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "PIRATE": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "QUILBOAR": {
+              "value": true,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "UNDEAD": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "ABERRATION": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            },
+            "NAGA": {
+              "value": false,
+              "status": "confirmed",
+              "source": "synthetic_ground_truth_fixture",
+              "reason": "",
+              "evidence": [],
+              "calibrated_probability": null
+            }
+          }
+        }
+      ],
+      "count": {
+        "value": 1,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "complete": {
+        "value": true,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      }
+    },
+    "board": {
+      "cards": [],
+      "count": {
+        "value": 0,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "complete": {
+        "value": true,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      }
+    },
+    "hand": {
+      "cards": [],
+      "count": {
+        "value": 0,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "complete": {
+        "value": true,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      }
+    }
+  },
+  "controls": {},
+  "rules": {},
+  "combat_result": {
+    "value": null,
+    "status": "unknown",
+    "source": "screen",
+    "reason": "No explicit result banner observed",
+    "evidence": [],
+    "calibrated_probability": null
+  }
+}

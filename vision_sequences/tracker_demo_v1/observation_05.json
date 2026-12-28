@@ -1,0 +1,161 @@
+{
+  "schema_version": 2,
+  "source": "synthetic_fixture",
+  "client_version": {
+    "value": null,
+    "status": "unknown",
+    "source": "screen",
+    "reason": "",
+    "evidence": [],
+    "calibrated_probability": null
+  },
+  "phase": {
+    "value": "combat",
+    "status": "confirmed",
+    "source": "synthetic_ground_truth_fixture",
+    "reason": "",
+    "evidence": [],
+    "calibrated_probability": null
+  },
+  "fields": {
+    "gold": {
+      "value": null,
+      "status": "unknown",
+      "source": "screen",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "health": {
+      "value": 30,
+      "status": "confirmed",
+      "source": "synthetic_ground_truth_fixture",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "armor": {
+      "value": 16,
+      "status": "confirmed",
+      "source": "synthetic_ground_truth_fixture",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "tavern": {
+      "value": 1,
+      "status": "confirmed",
+      "source": "synthetic_ground_truth_fixture",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "turn": {
+      "value": 1,
+      "status": "confirmed",
+      "source": "synthetic_ground_truth_fixture",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    }
+  },
+  "hero": {
+    "identity": {
+      "value": null,
+      "status": "unknown",
+      "source": "screen",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "name": {
+      "value": null,
+      "status": "unknown",
+      "source": "screen",
+      "reason": "",
+      "evidence": [],
+      "calibrated_probability": null
+    },
+    "powers": [
+      {
+        "identity": {
+          "value": null,
+          "status": "unknown",
+          "source": "screen",
+          "reason": "",
+          "evidence": [],
+          "calibrated_probability": null
+        }
+      }
+    ]
+  },
+  "zones": {
+    "shop": {
+      "cards": [],
+      "count": {
+        "value": 0,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "complete": {
+        "value": true,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      }
+    },
+    "board": {
+      "cards": [],
+      "count": {
+        "value": null,
+        "status": "unknown",
+        "source": "screen",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "complete": {
+        "value": null,
+        "status": "unknown",
+        "source": "screen",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      }
+    },
+    "hand": {
+      "cards": [],
+      "count": {
+        "value": 0,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      },
+      "complete": {
+        "value": true,
+        "status": "confirmed",
+        "source": "synthetic_ground_truth_fixture",
+        "reason": "",
+        "evidence": [],
+        "calibrated_probability": null
+      }
+    }
+  },
+  "controls": {},
+  "rules": {},
+  "combat_stage": {
+    "value": null,
+    "status": "unknown",
+    "source": "screen",
+    "reason": "",
+    "evidence": [],
+    "calibrated_probability": null
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "Manual visual labels. Shop entries are left to right; pairs are attack/health, not price. No exact IDs or minion modifiers are inferred.",
+  "frames": {
+    "1.png": {"phase":"shopping","gold":[6,6],"tier":2,"hand":2,"board":2,"controls":{"upgrade":[6,true],"refresh":[1,true],"freeze":[0,true]},"minions":[[1,3],[2,2],[3,4],[1,1]],"spell_cost":2,"shop_x":[456,596,737,876,1016],"occluded_slots":[],"notes":"Sidebar emotes and right overlay outside shop."},
+    "2.png": {"phase":"shopping","gold":[7,7],"tier":2,"hand":2,"board":4,"controls":{"upgrade":[5,true],"refresh":[0,true],"freeze":[0,true]},"minions":[[3,3],[2,2],[1,4],[3,4]],"spell_cost":2,"shop_x":[447,587,727,867,1007],"occluded_slots":[],"notes":"Right overlay outside shop."},
+    "3.png": {"phase":"shopping","gold":[2,8],"tier":3,"hand":4,"board":4,"controls":{"upgrade":[7,false],"refresh":[0,true],"freeze":[0,true]},"minions":[[2,2],[1,1],[3,4],[3,3]],"spell_cost":2,"shop_x":[453,593,733,873,1013],"occluded_slots":[],"notes":"Minions lack cyan outline; spell still has it. No interpretation as legal availability."},
+    "4.png": {"phase":"shopping","gold":[9,9],"tier":3,"hand":2,"board":6,"controls":{"upgrade":[6,true],"refresh":[0,true],"freeze":[0,true]},"minions":[[2,3],[2,2],[20,10],[2,8]],"spell_cost":2,"shop_x":[451,590,730,870,1010],"occluded_slots":[],"notes":"Fullscreen banner above shop, animation near hand and first shop slot. First slot remains identifiable."},
+    "5.png": {"phase":"shopping","gold":[10,10],"tier":4,"hand":2,"board":7,"controls":{"upgrade":[10,true],"refresh":[0,true],"freeze":[0,true]},"minions":[[3,4],[1,4],[3,3],[2,2],[5,10]],"spell_cost":4,"shop_x":[376,515,656,796,935,1076],"occluded_slots":[],"notes":"Fullscreen banner outside shop."},
+    "6.png": {"phase":"shopping","gold":[4,10],"tier":5,"hand":4,"board":6,"controls":{"upgrade":[10,false],"refresh":[0,true],"freeze":[0,true]},"minions":[[1,4],[3,3],[2,2],[5,10]],"spell_cost":4,"shop_x":[450,589,729,869,1009],"occluded_slots":[],"notes":"Fullscreen banner above shop and sidebar emote outside shop."}
+  }
+}

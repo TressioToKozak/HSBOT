@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "input_kind": "screenshots_with_explicit_scalar_review",
+  "timestamp_kind": "synthetic_replay_clock_not_capture_time",
+  "notes": "Independent cropped video screenshots; no verified continuity or chronology. Each resets memory.",
+  "frames": [
+    {
+      "id": "user-sample-1",
+      "session_id": "independent-user-sample-1",
+      "new_session": true,
+      "timestamp": "2026-11-01T00:00:01+01:00",
+      "image": "sample_1.png",
+      "profile": "profile_1.json",
+      "review": "review_1.json"
+    },
+    {
+      "id": "user-sample-2",
+      "session_id": "independent-user-sample-2",
+      "new_session": true,
+      "timestamp": "2026-11-01T00:00:02+01:00",
+      "image": "sample_2.png",
+      "profile": "profile_2.json",
+      "review": "review_2.json"
+    },
+    {
+      "id": "user-sample-3",
+      "session_id": "independent-user-sample-3",
+      "new_session": true,
+      "timestamp": "2026-11-01T00:00:03+01:00",
+      "image": "sample_3.png",
+      "profile": "profile_3.json",
+      "review": "review_3.json"
+    }
+  ]
+}
