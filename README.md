@@ -25,6 +25,49 @@ Obserwator obrazu jest osobnym trybem diagnostycznym. Pełne testy wizyjne
 wymagają lokalnych zrzutów, sesji, katalogu grafik i OCR. Te dane oraz
 pozostałe modele są pominięte w repozytorium.
 
+## Eksperymentalna integracja wejścia live (Windows)
+
+Domyślna diagnostyka i tryb lokalnego TavernGym pozostają bez zmian.
+Flaga `--live-input` włącza osobny wykonawca widocznego okna klienta.
+Właściciel konta odpowiada za zgodność z zasadami gry; automatyzacja
+oficjalnego klienta bez autoryzacji może skutkować blokadą konta.
+
+```powershell
+.\.venv\Scripts\python.exe .\first_hs_match.py --live-input --continuous --delay 8 --stop-file runs/STOP_LIVE
+```
+
+Po wystartowaniu skryptu przejdź do aktywnego okna Hearthstone. Jeżeli
+plik `runs/STOP_LIVE` istnieje ze starszej sesji, usuń go **przed** startem
+kolejnej. Zatrzymanie: Ctrl+C, utworzenie pliku STOP, utrata aktywnego
+okna przy kontroli przed wejściem, Escape podczas gestu lub brak
+potwierdzenia jego skutku. Nie kieruje wejścia do niewidocznego okna.
+Nie zmienia konfiguracji klienta i nie modyfikuje pamięci gry.
+
+Wykonawca korzysta z istniejącego pełnego rankingu BC+GRU oraz niezależnie
+potwierdzonych planów Buy/Play/Sell/Freeze. Dla Refresh/Upgrade i wyborów
+wymagany jest dotychczasowy pełny kontrakt i zgodny bieżący kontrakt UI.
+`wait` nie wysyła kliknięcia. Archiwalne obrazy, tryb ręczny, atrapy,
+shadow-cycle i Duety nie mogą aktywować wejścia. Po wysłaniu polecenia
+następne wejście wymaga potwierdzonego skutku; po 15 sekundach bez takiego
+dowodu sesja zatrzymuje się. Nie ponawia niepewnego gestu.
+
+W katalogu sesji `runs/first_match/` znajdują się `events.jsonl`,
+`latest.json` i `summary.json` (pole `live_execution`). Rozróżniają próbę
+wysłania, wysłanie i zweryfikowany efekt. Zapis planu diagnostycznego
+sam w sobie nie jest wysłaniem wejścia.
+
+**Status:** integracja eksperymentalna, testowana jednostkowo na
+atrapach transportu. Nie potwierdzono autonomicznej rozgrywki w
+oficjalnym kliencie. Stare klatki (>5 s), nieznane sloty/interakcje, brak
+geometrii lub dowodu skutku nadal blokują ruch. W szczególności nie
+poprawiono w tej zmianie czasu analizy obrazu ani brakujących danych OCR.
+Historyczne raporty w `docs/` dokumentują poprzedni stan diagnostyczny.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_mouse_controller.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_live_execution.py
+```
+
 ## Dokumentacja źródłowa AutoTavern
 
 <a name="top"></a>
@@ -206,3 +249,4 @@ Blizzard's services. The AutoTavern banner and emblem are original generated ill
   <br>
   <a href="#top">Back to the tavern</a>
 </p>
+

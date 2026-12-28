@@ -265,7 +265,7 @@ def overlay(frame, diagnostic):
             cv2.drawMarker(image, tuple(point), color, cv2.MARKER_CROSS, 26, 2)
         cv2.putText(image, f"{plan['scope']} | action {plan['action']} | {plan['kind']}",
                     (20, 65), cv2.FONT_HERSHEY_SIMPLEX, .7, color, 2)
-    cv2.putText(image,'DIAGNOSTIC: NO INPUT SENT',(20,35),cv2.FONT_HERSHEY_SIMPLEX,.8,(0,0,255),2)
+    cv2.putText(image,'LIVE: SEE EXECUTION LOG' if diagnostic.get('live_mode') else 'DIAGNOSTIC: NO INPUT SENT',(20,35),cv2.FONT_HERSHEY_SIMPLEX,.8,(0,0,255),2)
     return image
 
 
@@ -396,3 +396,4 @@ def rule_sources(state):
     return {key:dict(engine_source=engine, visual_evidence_scope=visual,
                      fact=state.get('rules', {}).get(key, {}))
             for key,(engine,visual) in sources.items()}
+

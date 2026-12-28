@@ -1,4 +1,4 @@
-"""Battlegrounds assistant. Diagnostic mode never sends client input."""
+"""Battlegrounds assistant; live input requires an explicit opt-in."""
 import argparse
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -32,12 +32,13 @@ CHECKPOINT = ROOT/'runs/partial_agent/20261101_184721_b0395294/student.pt'
 
 def diagnostic_run(args):
     journal=Journal(args.output_root)
+    live_input=bool(getattr(args,'live_input',False))
     try:return _diagnostic_run(args,journal)
     except (KeyboardInterrupt,EOFError):
-        journal.event('session_end',input_sent=False,reason='interrupted_during_initialization')
+        journal.event('session_end',input_sent=None if live_input else False,reason='interrupted_during_initialization')
         return journal.path
     except Exception as error:
-        journal.event('fatal_error',input_sent=False,error_type=type(error).__name__,message=str(error))
+        journal.event('fatal_error',input_sent=None if live_input else False,error_type=type(error).__name__,message=str(error))
         raise
 
 
@@ -45,6 +46,9 @@ def _diagnostic_run(args,journal):
     from mouse_controller import MouseController, execute_plan
     from hs_observer.pixel_cache import PixelCache
     mouse = MouseController(dry_run=True)
+    live_input=bool(getattr(args,'live_input',False))
+    if live_input:
+        validate_live_args(args)
     if getattr(args,'power_log',None) and (getattr(args,'image',None) or getattr(args,'images',None) or
             getattr(args,'video_manifest',None) or getattr(args,'replay_session',None)):
         raise ValueError('Biezacy log nie moze potwierdzac aktualnosci archiwalnych obrazow')
@@ -63,7 +67,7 @@ def _diagnostic_run(args,journal):
     from hs_observer.shadow_cycle import ShadowCycle
     shadow = ShadowCycle() if getattr(args, 'shadow_cycle', False) else None
     image_plans = getattr(args, 'offline_ui_plans', False)
-    journal.event('session_start',mode='diagnostic',input_enabled=False)
+    journal.event('session_start',mode='live_input' if live_input else 'diagnostic',input_enabled=live_input)
     agent=PartialRecommender(args.checkpoint)
     observer=Observer(profile=args.profile or ROOT/'hs_observer/live_profile.json')
     tracker=GameStateTracker(journal.path.name)
@@ -83,7 +87,11 @@ def _diagnostic_run(args,journal):
     from hs_observer.card_motion import CardMotionMemory
     motion_memory=CardMotionMemory(horizon=6,max_gap=5)
     stop_file=getattr(args,'stop_file',None) or journal.path/'STOP'
-    (journal.path/'session.json').write_text(json.dumps(dict(schema_version=2,input_enabled=False,
+    live_executor=None
+    if live_input:
+        from hs_observer.live_execution import LiveExecutionSession
+        live_executor=LiveExecutionSession(stop_requested=lambda: Path(stop_file).exists())
+    (journal.path/'session.json').write_text(json.dumps(dict(schema_version=2,input_enabled=live_input,
         checkpoint=str(args.checkpoint),checkpoint_sha256=hashlib.sha256(Path(args.checkpoint).read_bytes()).hexdigest(),
         profile=observer.profile,profile_sha256=hashlib.sha256(json.dumps(observer.profile,sort_keys=True).encode()).hexdigest(),
         stop_file=str(stop_file),replay_source=str(getattr(args,'replay_session',None)),
@@ -119,7 +127,11 @@ def _diagnostic_run(args,journal):
     previous_digest = None
     previous_zones = {}
     (journal.path/'panel.html').write_text('<!doctype html><meta charset="utf-8"><title>Ustawka: diagnostyka bez kliknięć</title><style>body{background:#111;color:white}img{max-width:100%}</style><h3>Diagnostyka — bez kliknięć</h3><p><a href="ranking.html">Pełny ranking 245 akcji i powody odrzucenia</a></p><img id="panel" src="latest_panel.png"><script>setInterval(()=>document.getElementById("panel").src="latest_panel.png?t="+Date.now(),2000)</script>',encoding='utf-8')
-    print('DIAGNOSTYKA BEZ KLIKNIEC. Zapis:',journal.path,flush=True)
+    if live_input:
+        print('LIVE INPUT: sterowanie wlaczone; Escape podczas gestu, Ctrl+C lub plik STOP zatrzyma sesje.',flush=True)
+        (journal.path/'panel.html').write_text((journal.path/'panel.html').read_text(encoding='utf-8').replace('diagnostyka bez kliknięć','live input').replace('Diagnostyka — bez kliknięć','LIVE INPUT — podgląd planów diagnostycznych'),encoding='utf-8')
+    else:
+        print('DIAGNOSTYKA BEZ KLIKNIEC. Zapis:',journal.path,flush=True)
     phase_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='scene')
     def read_scene(frame):
         return client_observer.phase(frame, scene_from_references(frame, observer.profile))
@@ -327,6 +339,7 @@ def _diagnostic_run(args,journal):
                                            if isinstance(cache, PixelCache)}
             report['rule_sources']=rule_sources(report['current_observation'])
             diagnostic['overlay_plan'] = overlay_plan(diagnostic, frame.shape[1], frame.shape[0])
+            if live_input:diagnostic['live_mode']=True
             report['execution_diagnostic']=diagnostic
             report['capture_metadata'] = metadata
             target = diagnostic['anticipated_target']
@@ -420,6 +433,15 @@ def _diagnostic_run(args,journal):
                     {**report, 'current_observation': ui_report['current_observation']},
                     frame_id, digest, window_current=plan_window, stopped=plan_stopped)
                 journal.event('shadow_cycle', frame_id=frame_id, **report['shadow_cycle'])
+            live_result=None
+            if live_executor is not None:
+                live_result=live_executor.step(
+                    {**report, 'current_observation': ui_report['current_observation']},
+                    frame_id, digest, hashlib.sha256(frame.tobytes()).hexdigest(), capture_clock,
+                    before_input=lambda attempt: journal.event('live_input_attempt', **attempt))
+                report['live_execution']=live_result
+                journal.event('live_execution',frame_id=frame_id,**live_result)
+                print('LIVE INPUT:',live_result,flush=True)
             if recheck_clock is not None:
                 cv2.imencode('.png', fresh_frame)[1].tofile(str(journal.path/(frame_id+'_recheck.png')))
             journal.event('mouse_dry_run',frame_id=frame_id,**mouse_trace)
@@ -473,17 +495,20 @@ def _diagnostic_run(args,journal):
             print('Cel:',diagnostic['anticipated_target'],flush=True)
             print('Dostepne cele UI:',diagnostic['legal_ui_targets'],flush=True)
             print('Wykonawca:',diagnostic['status'],'; '.join(diagnostic['reasons']),flush=True)
-            if report['session_guard']['status']=='complete':break
+            if live_result is not None and live_result['stop']:break
+            if live_executor is None and report['session_guard']['status']=='complete':break
             if not images and not stale and (continuous or index+1<frames): time.sleep(args.interval)
-        journal.event('session_end',input_sent=False,frames=frames_seen)
+        journal.event('session_end',input_sent=None if live_input else False,frames=frames_seen,
+                      live_execution=live_executor.summary() if live_executor else None)
     except (KeyboardInterrupt,EOFError):
-        journal.event('session_end',input_sent=False,reason='interrupted')
+        journal.event('session_end',input_sent=None if live_input else False,reason='interrupted')
     except Exception as error:
-        journal.event('error',input_sent=False,error_type=type(error).__name__,message=str(error))
+        journal.event('error',input_sent=None if live_input else False,error_type=type(error).__name__,message=str(error))
         raise
     finally:
         phase_pool.shutdown(wait=True, cancel_futures=True)
         mouse.emergency_stop()
+        if live_executor is not None:live_executor.stop()
         with (journal.path/'events.jsonl').open(encoding='utf-8') as stream:
             summary = summarize_frames(json.loads(line) for line in stream)
         with (journal.path/'events.jsonl').open(encoding='utf-8') as stream:
@@ -492,9 +517,13 @@ def _diagnostic_run(args,journal):
                 if event['event'] == 'diagnostic_frame')
         if shadow is not None:
             summary['shadow_cycle'] = shadow.summary()
+        if live_executor is not None:
+            summary['live_execution']=live_executor.summary()
+            summary['input_enabled']=True
+            summary['input_sent']=True if live_executor.submitted else None if live_executor.attempted else False
         (journal.path/'summary.json').write_text(
             json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
-        print('DRY_RUN summary:', journal.path/'summary.json', flush=True)
+        print('LIVE INPUT summary:' if live_input else 'DRY_RUN summary:', journal.path/'summary.json', flush=True)
     return journal.path
 
 
@@ -643,6 +672,17 @@ def run(args, ask=input):
     return journal.path
 
 
+def validate_live_args(args):
+    if (getattr(args,'mode','diagnostic') != 'diagnostic'
+            or any(getattr(args, name, None) for name in (
+                'image','images','video_manifest','replay_session','mock_match',
+                'smoke_test','offline_ui_plans','shadow_cycle','window_metadata',
+                'slot_reviews','shared_duos'))):
+        raise ValueError('--live-input requires live solo observer, not replay, mock, manual or shadow mode')
+    if os.name != 'nt':
+        raise ValueError('--live-input requires Windows')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--image', type=Path, help='Offline: bez przechwytywania gry')
@@ -656,6 +696,8 @@ def main():
     parser.add_argument('--max-errors',type=int,default=5,help='Limit kolejnych bledow przechwytywania/rozpoznawania')
     parser.add_argument('--card-zones',nargs='+',choices=['hand','shop','board'],default=['hand','shop','board'],help='Strefy dokladnej identyfikacji; geometria zawsze jest analizowana we wszystkich strefach')
     parser.add_argument('--mode',choices=['diagnostic','manual'],default='diagnostic',help='Domyslnie diagnostyka bez wejscia; manual zachowuje poprzedni asystent')
+    parser.add_argument('--live-input', action='store_true',
+                        help='Jawnie wlacz fizyczne wejscie dla potwierdzonych planow w aktywnym oknie; tryb eksperymentalny')
     parser.add_argument('--shadow-cycle', action='store_true',
                         help='Pelny ranking BC i cykl planowania oraz weryfikacji, bez transportu myszy')
     parser.add_argument('--offline-ui-plans', action='store_true',
@@ -674,6 +716,9 @@ def main():
     parser.add_argument('--delay', type=int, default=5)
     parser.add_argument('--output-root', type=Path, default=ROOT/'runs/first_match')
     args = parser.parse_args()
+    if args.live_input:
+        try:validate_live_args(args)
+        except ValueError as error:parser.error(str(error))
     if args.offline_ui_plans and (args.mode != 'diagnostic' or args.shadow_cycle or args.mock_match
                                  or args.smoke_test or not (args.image or args.images or args.replay_session
                                                             or args.video_manifest)):
@@ -724,3 +769,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

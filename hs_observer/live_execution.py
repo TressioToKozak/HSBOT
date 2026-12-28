@@ -1,0 +1,237 @@
+"""Opt-in live dispatch of the observer's already-confirmed mouse plans.
+
+Never turns a diagnostic/unknown action into a confirmed action, and never
+retries a gesture after an uncertain result. Coordinates are client-relative.
+"""
+from copy import deepcopy
+import math
+import time
+
+from mouse_controller import MouseController, execute_plan
+
+MAX_CAPTURE_AGE = 5.0
+VERIFY_TIMEOUT = 15.0
+
+
+def _reading(reading):
+    return reading.get('value') if reading.get('status') == 'confirmed' else None
+
+
+def _point(values):
+    if (not isinstance(values, (list, tuple)) or len(values) != 2
+            or any(type(v) not in (int, float) or not math.isfinite(v) for v in values)):
+        raise ValueError('Invalid client point')
+    return dict(zip(('x', 'y'), values))
+
+
+def _intent_command(plan, frame_id, token, window_id):
+    """Translate only a source-frame, current-window confirmed UI plan."""
+    proof, target = plan.get('contract') or {}, plan.get('target') or {}
+    action = proof.get('action')
+    if (plan.get('status') != 'planned' or plan.get('scope') == 'offline_image_pixels'
+            or proof.get('scope') == 'offline_image_pixels'
+            or proof.get('status') != 'confirmed' or type(action) is not int
+            or not 0 <= action < 245 or proof.get('frame_id') != frame_id
+            or plan.get('frame_id') != frame_id or plan.get('window_id') != window_id
+            or proof.get('window_id') != window_id or proof.get('frame_token') != token
+            or target.get('frame_sha256') != token or proof.get('blockers')
+            or plan.get('reasons')):
+        return None
+    if target.get('kind') == 'click_preview' and action == 2:
+        if target.get('frame_kind') != 'source':
+            return None
+        command = dict(kind='click', point=_point(target['client_pixels']))
+    elif (target.get('kind') == 'drag_preview'
+          and (8 <= action < 23 or 46 <= action < 126)):
+        if plan.get('action') != action:
+            return None
+        command = dict(kind='drag', **{'from': _point(target['source']['client_pixels']),
+                                      'to': _point(target['destination']['client_pixels'])})
+    else:
+        return None
+    return dict(action=action, command=command, contract=proof, source='confirmed_ui')
+
+
+def select_plan(report, frame_id, token, window_id, legacy_contract):
+    """Choose the top-ranked confirmed, mapped plan, never the raw proposal."""
+    moves = report.get('move_report', {})
+    ranking = moves.get('selection', {}).get('ranking', [])
+    if moves.get('analysis_warning') or not ranking:
+        return None
+    candidates = {}
+    for plan in [report.get('ui_intent_plan', {}), *report.get('ui_buy_intent_plans', []),
+                 *report.get('ui_play_sell_intent_plans', [])]:
+        try:
+            candidate = _intent_command(plan, frame_id, token, window_id)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if candidate:
+            candidates[candidate['action']] = candidate
+
+    # Legacy gate supports mapped controls and choices with their own current
+    # contracts. It is not a fallback for unconfirmed card-interaction plans.
+    diagnostic = report.get('execution_diagnostic', {})
+    decision = report.get('recommendation', {})
+    action = decision.get('action')
+    target = diagnostic.get('anticipated_target', {})
+    command = target.get('plan') or {}
+    if (diagnostic.get('executor_gate_passed') is True
+            and decision.get('status') == 'ready'
+            and decision.get('legality_source') == 'confirmed_visible_constraints'
+            and target.get('status') == 'mapped' and target.get('action') == action
+            and type(action) is int):
+        if action == 0 and command.get('kind') == 'wait':
+            candidates[0] = dict(action=0, command=command, contract=None, source='confirmed_wait')
+        elif action in (1, 2, 3) or 30 <= action < 46:
+            proof = legacy_contract(report['current_observation'], action)
+            if (proof and proof.get('status') == 'confirmed'
+                    and command.get('kind') == 'click'):
+                candidates.setdefault(action, dict(action=action, command=command,
+                                                    contract=None, source='legacy_gate'))
+
+    selected = next((row for row in ranking if type(row.get('action')) is int
+                     and row['action'] in candidates), None)
+    if selected is None:
+        return None
+    return dict(candidates[selected['action']], rank=selected.get('rank'))
+
+
+class LiveExecutionSession:
+    """Single-window dispatcher. A pending action must be verified before another."""
+    def __init__(self, *, stop_requested=lambda: False, clock=time.monotonic,
+                 window_check=None, controller_factory=MouseController,
+                 verifier=None, legacy_contract=None):
+        if window_check is None:
+            from .capture import window_still_matches
+            window_check = window_still_matches
+        if verifier is None or legacy_contract is None:
+            from .client_actions import current_contract, verify_effect
+            verifier = verifier or verify_effect
+            legacy_contract = legacy_contract or current_contract
+        self.stop_requested, self.clock = stop_requested, clock
+        self.window_check, self.controller_factory = window_check, controller_factory
+        self.verifier, self.legacy_contract = verifier, legacy_contract
+        self.window = None
+        self.pid = None
+        self.pending = None
+        self.last_digest = None
+        self.controller = None
+        self.stopped = False
+        self.attempted = self.submitted = self.verified = 0
+
+    def stop(self):
+        self.stopped = True
+        if self.controller is not None:
+            self.controller.emergency_stop()
+
+    def _result(self, status, reason, **details):
+        return dict(status=status, reason=reason, input_sent=False,
+                    input_attempted=False, stop=self.stopped, **details)
+
+    def step(self, report, frame_id, digest, frame_token, captured_at, *, before_input=None):
+        """Process one actual observed frame, not an archived report.
+
+        before_input is an optional journal callback called before any
+        real gesture; failure to record the attempt blocks dispatch.
+        """
+        now = self.clock()
+        if self.stopped or self.stop_requested():
+            self.stop()
+            return self._result('stopped', 'stop_requested')
+        metadata = report.get('capture_metadata') or {}
+        window = metadata.get('window') or {}
+        shot = metadata.get('screenshot') or {}
+        if (report.get('live_frame') is not True
+                or metadata.get('source') != 'foreground_client_mss_physical_pixels'
+                or type(window.get('id')) is not int or window['id'] <= 0
+                or not isinstance(window.get('title'), str)
+                or 'hearthstone' not in window['title'].casefold()
+                or any(type(shot.get(k)) is not int or shot[k] <= 0
+                       for k in ('width', 'height'))):
+            self.stop()
+            return self._result('stopped', 'not_a_live_client_capture')
+        if self.window is None:
+            self.window = deepcopy(window)
+        if window != self.window or self.window_check(metadata) is not True:
+            self.stop()
+            return self._result('stopped', 'window_changed_or_not_foreground')
+        if not math.isfinite(now) or not math.isfinite(captured_at) or captured_at > now:
+            self.stop()
+            return self._result('stopped', 'invalid_capture_clock')
+        fresh = now - captured_at <= MAX_CAPTURE_AGE
+        state = report['current_observation']
+        phase = _reading(state.get('phase', {}))
+        if self.pending is not None:
+            p = self.pending
+            if now - p['submitted_at'] > VERIFY_TIMEOUT:
+                self.stop()
+                return self._result('unverified_stop', 'effect_timeout', action=p['action'])
+            if digest == p['digest'] or not fresh:
+                return self._result('pending', 'awaiting_fresh_distinct_frame', action=p['action'])
+            effect = self.verifier(p['state'], state, p['action'], ui_contract=p['contract'])
+            if effect.get('status') == 'confirmed':
+                self.verified += 1
+                self.pending = None
+                self.last_digest = digest
+                return self._result('verified', 'observed_effect_confirmed', action=p['action'],
+                                    evidence=effect)
+            return self._result('pending', 'effect_not_confirmed', action=p['action'],
+                                evidence=effect)
+        if phase == 'game_over':
+            self.stop()
+            return self._result('complete', 'observed_game_over')
+        if not fresh:
+            return self._result('blocked', 'capture_too_old')
+        if digest == self.last_digest:
+            return self._result('blocked', 'duplicate_frame')
+        if phase not in ('shopping', 'hero_selection', 'selection'):
+            return self._result('blocked', 'not_an_action_phase')
+        if state.get('client_evidence_frame') != frame_token:
+            return self._result('blocked', 'unbound_current_observation')
+        selected = select_plan(report, frame_id, frame_token, window['id'], self.legacy_contract)
+        if selected is None:
+            return self._result('blocked', 'no_confirmed_ranked_plan')
+        action, command = selected['action'], selected['command']
+        if command.get('kind') == 'wait':
+            return self._result('waiting', 'model_chose_wait', action=action)
+        if (self.stop_requested() or self.clock() - captured_at > MAX_CAPTURE_AGE
+                or self.window_check(metadata) is not True):
+            return self._result('blocked', 'preflight_changed_or_stale')
+        # Bind a fresh controller on every dispatch (window position can change
+        # between frames), but never permit a different process in this session.
+        try:
+            self.controller = self.controller_factory(window['id'], dry_run=False,
+                live_metadata=metadata, stop_requested=self.stop_requested)
+            pid = self.controller.target_pid
+            if self.pid is not None and pid != self.pid:
+                raise RuntimeError('Target process changed')
+            self.pid = pid
+        except Exception as error:
+            self.stop()
+            return self._result('stopped', 'transport_initialization_failed', error=str(error))
+        if before_input is not None:
+            before_input(dict(action=action, command=command, frame_id=frame_id,
+                              pixel_sha256=digest, model_rank=selected['rank']))
+        # Recheck after journaling: it can take time.
+        if self.stop_requested() or self.clock() - captured_at > MAX_CAPTURE_AGE:
+            self.stop()
+            return self._result('stopped', 'preflight_expired_before_dispatch')
+        self.attempted += 1
+        self.last_digest = digest
+        try:
+            actual = execute_plan(self.controller, command, bounds=(shot['width'], shot['height']))
+        except Exception as error:
+            self.stop()
+            return dict(status='execution_error', reason='gesture_outcome_unknown', action=action,
+                        error=str(error), input_attempted=True, input_sent=None, stop=True)
+        self.submitted += 1
+        self.pending = dict(action=action, state=deepcopy(state), contract=deepcopy(selected['contract']),
+                            submitted_at=self.clock(), digest=digest)
+        return dict(status='submitted', reason='awaiting_verified_effect', action=action,
+                    command=actual, model_rank=selected['rank'], source=selected['source'],
+                    input_attempted=True, input_sent=True, stop=False)
+
+    def summary(self):
+        return dict(attempted=self.attempted, submitted=self.submitted, verified=self.verified,
+                    pending_action=self.pending['action'] if self.pending else None,
+                    input_enabled=True, stopped=self.stopped)

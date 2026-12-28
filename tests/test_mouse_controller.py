@@ -1,6 +1,8 @@
 import ctypes
+import sys
+from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from mouse_controller import Input, MouseController, execute_plan
 
@@ -60,4 +62,36 @@ class MouseTransportTests(unittest.TestCase):
             with self.subTest(end=end), self.assertRaises(ValueError):
                 execute_plan(controller, {"kind": "drag", "from": {"x": 10, "y": 20},
                                           "to": end}, bounds=(200, 100))
+        controller.user.SendInput.assert_not_called()
+
+
+    def test_external_window_must_be_explicit_and_still_match_capture(self):
+        metadata = dict(source='foreground_client_mss_physical_pixels',
+                        window=dict(id=42, title='Hearthstone'),
+                        screenshot=dict(width=1920,height=1080,originX=0,originY=0))
+        user = Mock()
+        def owner(hwnd, out):
+            out._obj.value = 987654
+            return 1
+        user.GetWindowThreadProcessId.side_effect = owner
+        check = Mock(return_value=True)
+        capture = SimpleNamespace(window_still_matches=check)
+        with patch('mouse_controller.os.name', 'nt'), \
+                patch('mouse_controller.C.WinDLL', return_value=user, create=True), \
+                patch.dict(sys.modules, {'hs_observer.capture': capture}):
+            with self.assertRaisesRegex(ValueError, 'owned by this process'):
+                MouseController(42, dry_run=False)
+            controller = MouseController(42, dry_run=False, live_metadata=metadata)
+            self.assertEqual(controller.target_pid, 987654)
+            check.return_value = False
+            with self.assertRaisesRegex(RuntimeError, 'changed or lost focus'):
+                controller._position(10, 20)
+        user.SendInput.assert_not_called()
+
+    def test_escape_latches_live_stop_before_input(self):
+        controller = self.controller()
+        controller.live_metadata = {'window': {'id': 42}}
+        controller.user.GetAsyncKeyState.return_value = 0x8000
+        with self.assertRaisesRegex(RuntimeError, 'Emergency stop'):
+            controller.left_click(10, 20)
         controller.user.SendInput.assert_not_called()
