@@ -12,7 +12,14 @@ license = "MIT"
 dependencies = ["numpy"]
 
 [project.optional-dependencies]
-test = ["pytest>=9.2,<10"]
+test = [
+    "pytest>=9.2,<10",
+    "opencv-python-headless",
+    "Pillow",
+    "torch>=2.6",
+    "pytesseract",
+    "mss",
+]
 # TavernBench model runners (scoring needs none of these)
 bench = ["openai>=1.0", "httpx", "requests"]
 
