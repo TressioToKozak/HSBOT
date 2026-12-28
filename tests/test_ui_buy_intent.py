@@ -120,7 +120,7 @@ def test_buy_gates_with_explicit_test_evidence(fault, status, reason):
         assert intent['hand_capacity_evidence']['status'] == ('blocked' if fault == 'full_hand' else 'confirmed')
     plan = next(plan for plan in buy_plans(
         report, frame, profile, frame_id, window_current=fault != 'focus', stopped=fault == 'stop',
-        source_age=6 if fault == 'expired' else 1) if plan['slot'] == 0)
+        source_age=7.01 if fault == 'expired' else 1) if plan['slot'] == 0)
     assert plan['status'] == status
     assert not plan['input_sent'] and not plan['execution_allowed']
     if reason:

@@ -4,6 +4,7 @@ from copy import deepcopy
 
 from .client_actions import value, verify_effect
 from .session_guard import semantic_digest
+from .timing import MAX_AGE_SECONDS
 
 
 class ShadowCycle:
@@ -20,7 +21,7 @@ class ShadowCycle:
         state = report['current_observation']
         window = (report.get('capture_metadata') or {}).get('window')
         age = report.get('ui_intent_validation', {}).get('age_seconds')
-        fresh = type(age) in (int, float) and 0 <= age <= 5
+        fresh = type(age) in (int, float) and 0 <= age <= MAX_AGE_SECONDS
         phase = value(state.get('phase', {}))
         moves = report.get('move_report', {})
         ranking = moves.get('selection', {}).get('ranking', [])

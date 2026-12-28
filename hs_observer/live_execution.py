@@ -9,7 +9,7 @@ import time
 
 from mouse_controller import MouseController, execute_plan
 
-MAX_CAPTURE_AGE = 5.0
+from .timing import MAX_AGE_SECONDS as MAX_CAPTURE_AGE
 VERIFY_TIMEOUT = 15.0
 
 

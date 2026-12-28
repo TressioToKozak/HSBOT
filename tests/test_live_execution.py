@@ -83,8 +83,12 @@ class LiveExecutionTests(unittest.TestCase):
         self.assertEqual(self.submit(r)['reason'], 'not_a_live_client_capture')
         self.factory.assert_not_called()
 
+    def test_seven_second_frame_is_accepted(self):
+        self.now = 16
+        self.assertEqual(self.submit()['status'], 'submitted')
+
     def test_no_stale_input(self):
-        self.now = 15
+        self.now = 16.01
         self.assertEqual(self.submit()['reason'], 'capture_too_old')
         self.factory.assert_not_called()
 

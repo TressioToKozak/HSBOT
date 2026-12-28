@@ -327,13 +327,13 @@ def _diagnostic_run(args,journal):
             diagnostic=prepare_diagnostic(report,frame,observer.profile,frame_id,digest,stage,metadata)
             timings['plan_validation']=time.monotonic()-stage
             report['frame_age_seconds']=time.monotonic()-capture_clock
-            stale=report['live_frame'] and report['frame_age_seconds']>5
+            stale=report['live_frame'] and report['frame_age_seconds']>MAX_AGE_SECONDS
             if stale:
-                reason='Obraz starszy niz 5 sekund po analizie; wymagany nowy aktualny odczyt'
+                reason='Obraz starszy niz 7 sekund po analizie; wymagany nowy aktualny odczyt'
                 if reason not in diagnostic['reasons']:
                     diagnostic['reasons'].append(reason)
                 diagnostic.update(executor_gate_passed=False,status='blocked')
-            report['freshness']=dict(stale=stale, max_live_age_seconds=5,
+            report['freshness']=dict(stale=stale, max_live_age_seconds=MAX_AGE_SECONDS,
                 next_observation='recapture_without_interval' if stale else 'normal_cadence')
             report['timings_seconds']=timings
             caches = dict(hud_ocr=getattr(getattr(observer, 'reader', None), 'ocr_cache', None),

@@ -3,6 +3,7 @@
 No uncertain geometry, retries of input, or pixel-change-as-success shortcut.
 """
 from .knowledge import known
+from .timing import MAX_AGE_SECONDS
 import math
 
 
@@ -71,7 +72,7 @@ class ActionTransaction:
                 raise ValueError('Unsupported mouse operation')
 
     def issue(self, transport, frame_id, pixel_hash, clock):
-        if not math.isfinite(clock) or clock<self.last_clock or self.sent or self.done or frame_id != self.frame_id or pixel_hash != self.pixel_hash or clock-self.created > 5:
+        if not math.isfinite(clock) or clock<self.last_clock or self.sent or self.done or frame_id != self.frame_id or pixel_hash != self.pixel_hash or clock-self.created > MAX_AGE_SECONDS:
             raise ValueError('Stale or already submitted action')
         self.last_clock=clock
         # An input exception has an unknown outcome: prohibit blind input retry.

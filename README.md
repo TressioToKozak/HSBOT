@@ -62,7 +62,7 @@ sam w sobie nie jest wysłaniem wejścia.
 
 **Status:** integracja eksperymentalna, testowana jednostkowo na
 atrapach transportu. Nie potwierdzono autonomicznej rozgrywki w
-oficjalnym kliencie. Stare klatki (>5 s), nieznane sloty/interakcje, brak
+oficjalnym kliencie. Stare klatki (>7 s), nieznane sloty/interakcje, brak
 geometrii lub dowodu skutku nadal blokują ruch. W szczególności nie
 poprawiono w tej zmianie czasu analizy obrazu ani brakujących danych OCR.
 Historyczne raporty w `docs/` dokumentują poprzedni stan diagnostyczny.

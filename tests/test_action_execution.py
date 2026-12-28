@@ -33,7 +33,7 @@ class ExecutionTests(unittest.TestCase):
         with self.assertRaises(ValueError): transaction.issue(lambda _:None,'f','h',2)
 
     def test_stale_or_other_frame(self):
-        for frame,digest,clock in [('other','h',1),('f','other',1),('f','h',6)]:
+        for frame,digest,clock in [('other','h',1),('f','other',1),('f','h',7.01)]:
             with self.assertRaises(ValueError): self.transaction().issue(lambda _:self.fail(),frame,digest,clock)
 
     def test_no_human_or_oracle_mask_in_autonomous_gate(self):

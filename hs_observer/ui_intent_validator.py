@@ -14,7 +14,7 @@ from .shop_purchase_cost import current_value, purchase_cost
 
 
 Status = Literal['confirmed', 'blocked', 'unknown']
-MAX_AGE_SECONDS = 5
+from .timing import MAX_AGE_SECONDS, recorded_age_limit
 FREEZE_SOURCES = {'current_button_outline_cost', 'calibrated_enabled_control_template'}
 
 
@@ -264,7 +264,9 @@ def card_intents(report, profile, calibration, legacy_contracts):
 
 def compare_intents(report, frame, profile, frame_id, metadata, *, age_seconds,
                     window_current, archived=False, stopped=False, recheck=None,
-                    recheck_age=None, image_only=False):
+                    recheck_age=None, image_only=False, max_age=None):
+    if max_age is None:
+        max_age = recorded_age_limit(report) if archived else MAX_AGE_SECONDS
     state = report['current_observation']
     metadata = {} if image_only else metadata or {}
     window = metadata.get('window', {})
@@ -282,7 +284,7 @@ def compare_intents(report, frame, profile, frame_id, metadata, *, age_seconds,
         pass
     elif age_seconds is None:
         unknown.append('frame_age_unknown')
-    elif not valid_age or age_seconds > MAX_AGE_SECONDS:
+    elif not valid_age or age_seconds > max_age:
         stale = True
     if stopped:
         blocked.append('stop_requested')

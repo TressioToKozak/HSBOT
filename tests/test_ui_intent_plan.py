@@ -75,5 +75,5 @@ def test_safety_gates_on_recorded_freeze(failure, reason):
         report['ui_intent_validation']['intents'][0]['coordinates']['client_pixels'] = [10, 10]
     plan = freeze_plan(report, frame, profile, 'wrong' if failure == 'frame_id' else frame_id,
                        window_current=failure != 'focus', stopped=failure == 'stop',
-                       source_age=5.1 if failure == 'age' else 2)
+                       source_age=7.1 if failure == 'age' else 2)
     assert plan['target'] is None and reason in plan['reasons']

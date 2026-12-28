@@ -37,8 +37,8 @@ def capture():
 
 
 @pytest.mark.parametrize('age,current,stop,archived,status,reason', [
-    (5, True, False, False, 'confirmed', None),
-    (5.01, True, False, False, 'blocked', 'frame_age_outside_limit'),
+    (7, True, False, False, 'confirmed', None),
+    (7.01, True, False, False, 'blocked', 'frame_age_outside_limit'),
     (1, False, False, False, 'blocked', 'window_identity_changed'),
     (1, True, True, False, 'blocked', 'stop_requested'),
     (1, True, False, True, 'unknown', 'current_window_not_checked'),

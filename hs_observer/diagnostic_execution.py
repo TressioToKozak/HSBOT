@@ -4,6 +4,7 @@ from collections import Counter
 from statistics import median
 import cv2
 from .knowledge import known
+from .timing import MAX_AGE_SECONDS
 from .action_execution import ActionTransaction
 from .legal import visible_actions
 
@@ -198,8 +199,8 @@ def prepare_diagnostic(report, frame, profile, frame_id, digest, clock, metadata
     except (ValueError,KeyError,TypeError) as error:
         target=dict(action=decision.get('action'),status='blocked',reason=str(error),plan=None,target=None)
     reasons=[]
-    if report.get('live_frame') and report.get('frame_age_seconds',float('inf'))>5:
-        reasons.append('Obraz starszy niz 5 sekund po analizie; wymagany nowy aktualny odczyt')
+    if report.get('live_frame') and report.get('frame_age_seconds',float('inf'))>MAX_AGE_SECONDS:
+        reasons.append('Obraz starszy niz 7 sekund po analizie; wymagany nowy aktualny odczyt')
     if decision.get('status')!='ready': reasons.append(decision.get('reason','Niepotwierdzona legalnosc'))
     action=decision.get('action')
     if type(action) is int and action!=0 and calibration.origin is None:

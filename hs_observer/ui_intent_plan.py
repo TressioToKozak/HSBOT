@@ -6,6 +6,7 @@ import cv2
 from .client_actions import control_outline
 from .diagnostic_execution import Calibration, center, inside
 from .ui_freshness import MAX_RECHECK_AGE, MIN_TIMER_MARGIN
+from .timing import recorded_age_limit
 from .ui_intent_validator import (MAX_AGE_SECONDS, compare_intents,
                                   summarize_buy_by_type, summarize_buy_evidence)
 
@@ -17,7 +18,8 @@ def buy_plans(report, frame, profile, frame_id, *, window_current, stopped=False
 
 
 def card_plans(report, frame, profile, frame_id, *, window_current, stopped=False,
-               source_age=None, kinds=('buy', 'play', 'sell'), image_only=False):
+               source_age=None, kinds=('buy', 'play', 'sell'), image_only=False,
+               max_age=MAX_AGE_SECONDS):
     metadata = {} if image_only else report.get('capture_metadata') or {}
     window_id = metadata.get('window', {}).get('id')
     intents = [row for row in report['ui_intent_validation']['intents'] if row['intent'] in kinds]
@@ -47,7 +49,7 @@ def card_plans(report, frame, profile, frame_id, *, window_current, stopped=Fals
             continue
         if not image_only and window_current is not True:
             result['reasons'].append('current_window_not_checked')
-        if not image_only and (source_age is None or not 0 <= source_age <= MAX_AGE_SECONDS):
+        if not image_only and (source_age is None or not 0 <= source_age <= max_age):
             result['reasons'].append('plan_frame_outside_freshness_limit')
         if (intent['frame_id'] != frame_id or window_id != intent['window_id']
                 or contract['frame_id'] != frame_id or contract['window_id'] != window_id
@@ -94,7 +96,8 @@ def buy_overlay(frame, plan):
 
 
 def freeze_plan(report, frame, profile, frame_id, *, window_current, stopped=False,
-                source_age=None, recheck_age=None, recheck_frame=None, image_only=False):
+                source_age=None, recheck_age=None, recheck_frame=None, image_only=False,
+                max_age=MAX_AGE_SECONDS):
     validation = report['ui_intent_validation']
     intent = next(row for row in validation['intents'] if row['intent'] == 'freeze')
     metadata = {} if image_only else report.get('capture_metadata') or {}
@@ -145,7 +148,7 @@ def freeze_plan(report, frame, profile, frame_id, *, window_current, stopped=Fal
             return reject('plan_recheck_not_fresh_or_unbound')
         target_frame = recheck_frame
     else:
-        if not image_only and (source_age is None or not 0 <= source_age <= MAX_AGE_SECONDS):
+        if not image_only and (source_age is None or not 0 <= source_age <= max_age):
             return reject('plan_frame_outside_freshness_limit')
         target_frame = frame
 
@@ -230,21 +233,23 @@ def audit_session(session, output, *, buy_reader=None):
                     buy_reader, recognized_previews=[item['bbox'] for item in report.get('card_previews', [])])
                 apply_confirmed_buy_readings(report['current_observation'], observation)
                 save_crops(frame, observation, output)
+            historical_limit = recorded_age_limit(report)
             compared = compare_intents(
                 report, frame, profile, frame_id, report['capture_metadata'],
                 age_seconds=validation['age_seconds'], window_current=window_at_capture,
                 stopped='stop_requested' in intent['reasons'], recheck=validation.get('recheck'),
-                recheck_age=validation.get('recheck_age_seconds'))
+                recheck_age=validation.get('recheck_age_seconds'), max_age=historical_limit)
             buy_report = {**report, 'ui_intent_validation': compared}
             plan = freeze_plan(buy_report, frame, profile, frame_id, window_current=window_at_capture,
                                source_age=validation['age_seconds'], recheck_age=validation.get('recheck_age_seconds'),
-                               recheck_frame=recheck_frame)
+                               recheck_frame=recheck_frame, max_age=historical_limit)
             if plan['target']:
                 plan['overlay'] = frame_id+'_ui_freeze_plan.png'
                 background = frame if recheck_frame is None else recheck_frame
                 cv2.imencode('.png', freeze_overlay(background, plan))[1].tofile(str(output/plan['overlay']))
             cards = card_plans(buy_report, frame, profile, frame_id,
-                               window_current=window_at_capture, source_age=validation['age_seconds'])
+                               window_current=window_at_capture, source_age=validation['age_seconds'],
+                               max_age=historical_limit)
             buys = [card for card in cards if card['intent'] == 'buy']
             for card in cards:
                 if card['target']:
