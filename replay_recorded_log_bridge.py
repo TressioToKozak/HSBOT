@@ -43,7 +43,14 @@ def timed_packets(packets,day,tz):
 
 
 def bind_frame(report,views,tz,margin):
-    stamp=datetime.fromisoformat(report['timestamp'])
+    # Python 3.10 accepts only 3 or 6 fractional second digits. Normalize
+    # capture timestamps to microsecond precision before parsing on any version.
+    timestamp = re.sub(r'(?<=\d{2}:\d{2}:\d{2})[.,](\d+)',
+                       lambda match: '.' + match[1][:6].ljust(6, '0'),
+                       report['timestamp'], count=1)
+    if timestamp.endswith('Z'):
+        timestamp = timestamp[:-1] + '+00:00'
+    stamp=datetime.fromisoformat(timestamp)
     if stamp.tzinfo is None:raise ValueError('Capture timestamp has no UTC offset')
     clock=stamp.timestamp();facts=constraints(report)
     choices=[v for v in views if v['end'] is not None and v['start']<=clock-margin and clock+margin<v['end']
