@@ -52,11 +52,100 @@ def _intent_command(plan, frame_id, token, window_id):
     return dict(action=action, command=command, contract=proof, source='confirmed_ui')
 
 
-def select_plan(report, frame_id, token, window_id, legacy_contract):
+def _same_hero_contract(current, ranked):
+    # The tracker annotates readings with timestamps and source IDs, whereas
+    # the current observation is raw. Match the binding and semantic evidence.
+    if not current or not ranked or ranked.get('blockers'):
+        return False
+    if any(current.get(k) != ranked.get(k) for k in
+           ('action','name','status','semantic','frame_token','source')):
+        return False
+    a, b = current['target'], ranked.get('target') or {}
+    if any(a.get(k) != b.get(k) for k in ('area','physical_slot','bbox')):
+        return False
+    for field in ('identity','name'):
+        left, right = a.get(field) or {}, b.get(field) or {}
+        if any(left.get(k) != right.get(k) for k in ('status','value','source')):
+            return False
+    return True
+
+
+def hero_option_plan(report, frame_id, token, metadata, profile, frame_shape):
+    """Plan a portrait selection only. Accept needs separate positive evidence."""
+    from .client_actions import current_contract
+    from .diagnostic_execution import Calibration, safe_preview
+    state = report.get('current_observation', {})
+    moves = report.get('move_report', {})
+    choice = moves.get('selection', {}).get('selected') or {}
+    action = choice.get('action')
+    hero = state.get('hero_selection', {})
+    plan = dict(status='blocked', action=action, frame_id=frame_id, frame_token=token,
+                window_id=((metadata or {}).get('window') or {}).get('id'), input_sent=False)
+    if (moves.get('analysis_warning') or moves.get('analysis_error')
+            or _reading(state.get('phase', {})) != 'hero_selection'
+            or state.get('client_evidence_frame') != token or not token
+            or type(action) is not int or not 30 <= action < 46
+            or choice.get('outcome') != 'eligible_active'
+            or choice.get('scope') != 'confirmed_client_ui_contract'
+            or choice.get('legality') != 'confirmed'):
+        return dict(plan, reason='no_current_ranked_hero_option')
+    if (_reading(hero.get('accept_enabled', {})) is not False
+            or _reading(hero.get('selected_option', {})) is not None
+            or state.get('transient_card_candidates') or report.get('card_previews')):
+        return dict(plan, reason='selection_or_accept_state_unclear')
+    proof = current_contract(state, action)
+    if (not proof or proof['name'] != 'select_hero' or proof['status'] != 'confirmed'
+            or not _same_hero_contract(proof, choice.get('client_contract'))):
+        return dict(plan, reason='hero_contract_mismatch')
+    calibration = Calibration(frame_shape, profile, metadata)
+    target = safe_preview(state, profile, calibration, [], action)
+    if target.get('status') != 'mapped':
+        return dict(plan, reason=target.get('reason','unmapped_option'))
+    if report.get('live_frame') is True and (calibration.origin is None
+            or calibration.logical_scale != [1,1] or not plan['window_id']):
+        return dict(plan, reason='unknown_window_transform')
+    return dict(plan, status='planned', contract=proof, target=target,
+                live_frame=report.get('live_frame') is True,
+                expected_effect='selected_portrait_in_shopping_hud')
+
+
+def select_plan(report, frame_id, token, window_id, legacy_contract, *, freeze_used=False):
     """Choose the top-ranked confirmed, mapped plan, never the raw proposal."""
     moves = report.get('move_report', {})
     ranking = moves.get('selection', {}).get('ranking', [])
     if moves.get('analysis_warning') or moves.get('analysis_error') or not ranking:
+        return None
+    state = report.get('current_observation', {})
+    phase = _reading(state.get('phase', {}))
+    if phase == 'hero_selection':
+        plan = report.get('hero_option_plan') or {}
+        action = plan.get('action')
+        choice = moves.get('selection', {}).get('selected') or {}
+        if (type(action) is not int or not 30 <= action < 46 or choice.get('action') != action
+                or plan.get('live_frame') is not True or plan.get('status') != 'planned'
+                or plan.get('window_id') != window_id or plan.get('frame_id') != frame_id
+                or plan.get('frame_token') != token or state.get('client_evidence_frame') != token
+                or not any(r.get('action') == action and r.get('outcome') == 'eligible_active'
+                           and r.get('legality') == 'confirmed' for r in ranking)):
+            return None
+        proof = legacy_contract(state,action)
+        if (not proof or proof.get('status') != 'confirmed' or proof.get('name') != 'select_hero'
+                or proof != plan.get('contract') or not _same_hero_contract(proof, choice.get('client_contract'))
+                or _reading(state.get('hero_selection',{}).get('accept_enabled',{})) is not False):
+            return None
+        shot = report['capture_metadata']['screenshot']
+        x,y,w,h = proof['target']['bbox']
+        expected = dict(kind='click', point=dict(x=(x+w/2)*(shot['width']/1920),
+                                                y=(y+h/2)*(shot['height']/1080)))
+        point = plan.get('target',{}).get('plan') or {}
+        if point.get('kind') != 'click' or not all(
+                type(point.get('point',{}).get(k)) in (int,float)
+                and math.isclose(point['point'][k],v,rel_tol=0,abs_tol=1e-6)
+                for k,v in expected['point'].items()):
+            return None
+        return dict(action=action, command=expected, contract=proof,
+                    source='confirmed_hero_option', rank=choice.get('rank'))
+    if phase != 'shopping':
         return None
     candidates = {}
     for plan in [report.get('ui_intent_plan', {}), *report.get('ui_buy_intent_plans', []),
@@ -82,7 +171,7 @@ def select_plan(report, frame_id, token, window_id, legacy_contract):
             and type(action) is int):
         if action == 0 and command.get('kind') == 'wait':
             candidates[0] = dict(action=0, command=command, contract=None, source='confirmed_wait')
-        elif action in (1, 2, 3) or 30 <= action < 46:
+        elif action in (1, 2, 3):
             proof = legacy_contract(report['current_observation'], action)
             if (proof and proof.get('status') == 'confirmed'
                     and command.get('kind') == 'click'):
@@ -95,12 +184,17 @@ def select_plan(report, frame_id, token, window_id, legacy_contract):
     if (choice.get('action') == 0 and choice.get('status') == 'diagnostic_legal_ui_proposal'):
         return dict(action=0, command=dict(kind='wait'), contract=None,
                     source='model_wait', rank=choice.get('rank'))
+    if type(_reading(state.get('fields', {}).get('frozen', {}))) is not bool:
+        candidates.pop(2, None)
     eligible = [row for row in ranking if type(row.get('action')) is int
                 and row['action'] in candidates and row.get('legality') != 'illegal'
                 and (row.get('specific_play_validation') or {}).get('status') != 'illegal']
     selected = next((row for row in eligible if row['action'] == choice.get('action')), None)
-    if selected is None and not choice:
-        selected = next(iter(eligible), None)
+    if selected is None or (selected['action'] == 2 and freeze_used):
+        # Skip unmapped preferences. A toggle is never an implicit fallback.
+        selected = next((row for row in eligible if row['action'] != 2), selected)
+        if selected is None and not choice:
+            selected = next(iter(eligible), None)
     if selected is None:
         return None
     return dict(candidates[selected['action']], rank=selected.get('rank'))
@@ -207,7 +301,7 @@ class LiveExecutionSession:
             return self._result('blocked', 'not_an_action_phase')
         if not frame_token or state.get('client_evidence_frame') != frame_token:
             return self._result('blocked', 'unbound_current_observation')
-        selected = select_plan(report, frame_id, frame_token, window['id'], self.legacy_contract)
+        selected = select_plan(report, frame_id, frame_token, window['id'], self.legacy_contract, freeze_used=self.freeze_used)
         if selected is None:
             return self._result('blocked', 'no_confirmed_ranked_plan')
         action, command = selected['action'], selected['command']

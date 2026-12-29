@@ -96,43 +96,56 @@
     "runs/ui_freshness_live_dry_run/20261107_085007_f37a39be/frame_00002.png"
   ],
   "tests/test_bridge.py::BridgeTests::test_decoded_simulator_fields_equal_native_observation": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_duplicate_slots_block_without_inventing_empties": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_exact_schema_and_runtime": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_finite_unverified_arrays_do_not_authorize_inference": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_illegal_maximum_logit_cannot_win": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_incomplete_board_not_zero_filled": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_mask_disagreement_blocks_before_forward": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_partial_action_constraints_match_engine": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_real_model_legal_recommendations_on_generated_states": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_review_bound_to_pixels_and_rejects_native_masks": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_unknown_card_never_becomes_empty": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_unresolved_and_wrong_golden_variant_block": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_bridge.py::BridgeTests::test_version_mismatch_blocks_before_forward": [
-    "hearthstone_teacher_v2.pt"
+    "hearthstone_teacher_v2.pt",
+    "hearthstone_ppo_best.pt"
   ],
   "tests/test_dynamic_slots.py::DynamicSlotTests::test_black_occlusion_is_unknown_not_empty": [
     "runs/live_samples_20261101_2039/0009.png"
@@ -147,7 +160,21 @@
     "runs/live_samples_20261101_2039/0009.png"
   ],
   "tests/test_dynamic_slots.py::DynamicSlotTests::test_heldout_accuracy_and_zero_false_confirmations": [
-    "runs/live_samples_20261101_2039/0009.png"
+    "runs/live_samples_20261101_2039/0009.png",
+    "runs/first_match/20261101_203538_6d3167fc/frame_00001.png",
+    "runs/first_match/20261101_203538_6d3167fc/frame_00002.png",
+    "runs/live_samples_20261101_2039/0010.png",
+    "runs/live_samples_20261101_2039/0011.png",
+    "runs/live_samples_20261101_2039/0012.png",
+    "runs/live_samples_20261101_2039/0013.png",
+    "runs/live_samples_20261101_2039/0014.png",
+    "runs/live_samples_20261101_2039/0015.png",
+    "runs/live_samples_20261101_2039/0016.png",
+    "runs/live_samples_20261101_2039/0017.png",
+    "runs/first_match/20261101_205444_3413ea94/frame_00003.png",
+    "runs/first_match/20261101_205444_3413ea94/frame_00004.png",
+    "runs/first_match/20261101_205444_3413ea94/frame_00005.png",
+    "runs/first_match/20261101_205444_3413ea94/frame_00006.png"
   ],
   "tests/test_dynamic_slots.py::DynamicSlotTests::test_merged_hand_fan_not_claimed_as_single_card": [
     "runs/live_samples_20261101_2039/0009.png"
@@ -207,7 +234,8 @@
     "runs/dobota_video_20261103/later_turn/frame_0005730.png"
   ],
   "tests/test_client_actions.py::test_real_hero_options_mapping_and_no_false_commit": [
-    "vision_data/diagnostic_hero_selection_20261101.png"
+    "vision_data/diagnostic_hero_selection_20261101.png",
+    "runs/hero_diagnostic_1793561609585/selection.png"
   ],
   "tests/test_client_actions.py::test_real_offered_portrait_is_confirmed_in_later_player_hud": [
     "vision_data/diagnostic_hero_selection_20261101.png"
@@ -317,28 +345,36 @@
     "runs/dobota_video_20261103/purchase_play_dense/*.png"
   ],
   "tests/test_live_match_scenes.py::test_reviewed_live_scenes": [
-    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png",
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00195.png",
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00243.png",
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00281.png",
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00283.png"
   ],
   "tests/test_live_match_scenes.py::test_missing_result_label_cannot_confirm_end_of_match": [
-    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00283.png"
   ],
   "tests/test_live_match_scenes.py::test_hidden_choice_title_does_not_authorize_shopping": [
-    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00195.png"
   ],
   "tests/test_live_match_scenes.py::test_white_and_green_control_costs_are_not_catalog_defaults": [
-    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00089.png"
   ],
   "tests/test_live_match_scenes.py::test_outline_requires_multiple_sides_not_just_green_area": [
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00088.png",
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00089.png",
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00090.png",
     "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
   ],
   "tests/test_live_match_scenes.py::test_generic_choice_uses_current_positions_without_inventing_card_ids": [
-    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00070.png",
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00071.png"
   ],
   "tests/test_live_match_scenes.py::test_unsupported_choice_layout_stays_unknown": [
-    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00257.png"
   ],
   "tests/test_live_match_scenes.py::test_strong_current_gold_does_not_need_a_stale_previous_budget": [
-    "runs/first_match/20261102_121037_d8c9ef82/frame_00065.png"
+    "runs/first_match/20261102_121037_d8c9ef82/frame_00089_report.json"
   ],
   "tests/test_observer_integration.py::ObserverIntegrationTests::test_card_reference_validation": [
     "vision_data/hearthstone_screen.png"
@@ -382,5 +418,40 @@
   ],
   "tests/test_buy_full_frame5.py::test_visible_spell_and_gold_survive_full_offline_observer": [
     "tests/fixtures/buy_full/5.png"
+  ],
+  "tests/test_live_vision.py::LiveVisionTests::test_real_phases_including_modal_and_later_combat": [
+    "vision_data/live_shopping_20261101.png",
+    "vision_data/live_shopping_t4_20261101.png",
+    "vision_data/live_shopping_t4_next_20261101.png",
+    "vision_data/live_combat_20261101.png",
+    "vision_data/live_combat_next_20261101.png",
+    "vision_data/live_trinket_20261101.png",
+    "vision_data/diagnostic_hero_selection_20261101.png"
+  ],
+  "tests/test_stream_buy_review.py::test_six_real_stream_frames": [
+    "tests/fixtures/buy_stream/1.png",
+    "tests/fixtures/buy_stream/2.png",
+    "tests/fixtures/buy_stream/3.png",
+    "tests/fixtures/buy_stream/4.png",
+    "tests/fixtures/buy_stream/5.png",
+    "tests/fixtures/buy_stream/6.png"
+  ],
+  "tests/test_stream_buy_review.py::test_full_screen_frames_include_modified_minion_and_occlusions": [
+    "tests/fixtures/buy_full/1.png",
+    "tests/fixtures/buy_full/2.png",
+    "tests/fixtures/buy_full/3.png",
+    "tests/fixtures/buy_full/4.png",
+    "tests/fixtures/buy_full/5.png",
+    "tests/fixtures/buy_full/6.png",
+    "tests/fixtures/buy_full/7.png",
+    "tests/fixtures/buy_full/8.png",
+    "tests/fixtures/buy_full/9.png",
+    "tests/fixtures/buy_full/10.png"
+  ],
+  "tests/test_client_actions.py::test_frost_requires_distinct_clear_frames": [
+    "vision_data/live_shopping_t4_20261101.png",
+    "vision_data/live_shopping_t4_next_20261101.png",
+    "vision_data/live_frozen_shop_20261101.png",
+    "vision_data/live_frozen_shop_next_20261101.png"
   ]
 }

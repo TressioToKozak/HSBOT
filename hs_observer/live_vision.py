@@ -26,6 +26,9 @@ def enrich(raw,frame,profile,scene):
         return raw
     if profile.get('tier_components'): raw['fields']['tavern']=tier_reading(frame,profile)
     for ref in profile.get('enabled_control_references',[]):
+        if not (ROOT/ref['image']).is_file():
+            raw.setdefault('missing_references',[]).append(ref['image'])
+            continue
         image=read_image(ROOT/ref['image'])
         match=strict_match(crop_region(frame,ref['rect'],profile['reference_size']),
                            [(True,crop_region(image,ref['rect'],profile['reference_size']))],max_error=4)

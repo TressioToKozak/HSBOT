@@ -124,6 +124,34 @@ def current_contract(state,action):
     return matches[0] if len(matches)==1 else None
 
 
+def shop_frost(image, state):
+    """Only score a complete, unoccluded row in the normalized client image."""
+    geometry = state.get('zones', {}).get('shop', {}).get('geometry_candidate', {})
+    signals = geometry.get('signals')
+    centers = signals.get('centers', []) if isinstance(signals, dict) else []
+    if (geometry.get('complete') is not True or not 3 <= len(centers) <= 8
+            or state.get('transient_card_candidates') or state.get('shop_overlay_candidates')):
+        return None, []
+    edges = []
+    for center in centers:
+        if not 70 <= center <= image.shape[1]-70:
+            return None, []
+        body = image[350:435, int(center)-70:int(center)+70]
+        for strip in (body[:, :22], body[:, -22:]):
+            b, g, r = cv2.split(strip)
+            light = strip.max(axis=2)
+            edges.append(dict(ice=float(((b>224) & (g>194) & (r<225)).mean()),
+                              white=float((strip.min(axis=2)>200).mean()),
+                              dark=float((light<140).mean()), contrast=float(light.std())))
+    # Every card must have the same appearance on BOTH sides. A cyan
+    # outline, one blue artwork or a missing template is not enough.
+    if all(e['ice']>.26 and e['white']>.04 for e in edges):
+        return True, edges
+    if all(e['ice']<.04 and e['dark']>.055 and e['contrast']>18 for e in edges):
+        return False, edges
+    return None, edges
+
+
 class ClientActionObserver:
     def __init__(self,reader=None,matcher=None):
         from .scene_reader import SceneReader
@@ -194,6 +222,8 @@ class ClientActionObserver:
             if control.get('enabled',{}).get('source')=='current_button_outline_cost':
                 control['enabled']=fact(reason='Potrzebny nowy dowod aktywnego przycisku')
         phase=value(result.get('phase',{}));result['client_ui']={}
+        result.setdefault('fields',{}).pop('frozen',None)
+        result.pop('hero_choice_verification',None)
         if phase!='selection':result.pop('client_selection',None)
         if phase!='hero_selection':result.pop('hero_selection',None)
         if self.previous.get('_phase')!=phase:
@@ -252,6 +282,20 @@ class ClientActionObserver:
                     present=fact(True,'confirmed' if stable else 'uncertain'),identity=fact(reason='Nie zidentyfikowano karty wyboru'),
                     bbox=o['bbox']) for o in options])
         elif phase=='shopping':
+            frost, edges = shop_frost(image, result)
+            key = 'shop_frost'
+            if frost is None:
+                self.previous.pop(key, None)
+                result['fields']['frozen'] = fact(reason='Niejednoznaczne krawedzie sklepu', evidence=edges)
+            else:
+                token = result['client_evidence_frame']
+                previous = self.previous.get(key)
+                signature = (frost, len(edges))
+                consistent = previous and previous[0] == signature
+                stable = consistent and (previous[1] != token or previous[2])
+                self.previous[key] = (signature, token, bool(stable))
+                result['fields']['frozen'] = fact(frost, 'confirmed' if stable else 'uncertain',
+                    source='shop_edges_multiframe', evidence=edges)
             # Only exact multi-anchor scene evidence currently supplies shopping.
             # It does not prove that no transparent modal covers another region.
             result['client_ui']['unobstructed']=fact(reason='Sam HUD/faza nie dowodzi braku modalu')
@@ -378,7 +422,16 @@ def verify_effect(before,after,action,*,ui_contract=None):
         visual=after.get('hero_choice_verification',{})
         if contract and contract['status']=='confirmed' and value(after.get('phase',{}))=='shopping' and visual.get('status')=='confirmed' and visual.get('physical_slot')==contract['target']['physical_slot']:
             return dict(status='confirmed',reason='Proponowany dostepny portret zaobserwowany w HUD',scope='observed_choice_not_input_execution')
+        if contract and contract.get('name') == 'select_hero':
+            return dict(status='unknown',reason='Brak potwierdzenia wybranego portretu w HUD')
         return verify_hero_accept(before,after)
+    def freeze_changed():
+        a,b = (s.get('fields',{}).get('frozen',{}) for s in (before,after))
+        if a.get('source') == 'shop_edges_multiframe':
+            if (b.get('source') != a['source'] or not a.get('evidence')
+                    or len(a['evidence']) != len(b.get('evidence',[]))):
+                return False
+        return type(value(a)) is bool and type(value(b)) is bool and value(a)!=value(b)
     def scalar(state,name):
         n=value(state.get('fields',{}).get(name,{}))
         return n[0] if isinstance(n,list) and n else n
@@ -428,8 +481,7 @@ def verify_effect(before,after,action,*,ui_contract=None):
                               and value(card.get('identity', {})) == identity for card in board)
             verified = spent and changed('hand',-1) and changed('board',1) and transferred('hand','board',slot) and at_position
         elif expected == 'frozen_toggle':
-            frozen0=value(before.get('fields',{}).get('frozen',{}));frozen1=value(after.get('fields',{}).get('frozen',{}))
-            verified=type(frozen0) is bool and type(frozen1) is bool and frozen0!=frozen1
+            verified=freeze_changed()
     elif action==0:verified=value(after.get('phase',{})) in ('combat','game_over')
     elif 8<=action<16:verified=spent and changed('hand',1) and changed('shop',-1) and transferred('shop','hand',action-8)
     elif 16<=action<23:verified=type(a) is int and type(b) is int and b>a and changed('board',-1) and transferred('board',slot=action-16)
@@ -438,8 +490,7 @@ def verify_effect(before,after,action,*,ui_contract=None):
         tier0,tier1=scalar(before,'tavern'),scalar(after,'tavern')
         verified=spent and type(tier0) is int and type(tier1) is int and tier1==tier0+1
     elif action==2:
-        frozen0=value(before.get('fields',{}).get('frozen',{}));frozen1=value(after.get('fields',{}).get('frozen',{}))
-        verified=type(frozen0) is bool and type(frozen1) is bool and frozen0!=frozen1
+        verified=freeze_changed()
     elif action==1:
         def ids(state):
             zone=state.get('zones',{}).get('shop',{})

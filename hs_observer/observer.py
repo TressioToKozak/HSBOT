@@ -82,7 +82,7 @@ def card_candidates(image, reader, area='board', read_stats=True):
 
 
 class Observer:
-    def __init__(self, profile=None, tesseract=r"D:\Tesseract\tesseract.exe", catalog_store=None):
+    def __init__(self, profile=None, tesseract=None, catalog_store=None):
         self.profile = json.loads(Path(profile or Path(__file__).with_name('profile.json')).read_text(encoding='utf-8'))
         self.reader = NumberReader(tesseract)
         from .cards import CardReferences
@@ -93,6 +93,8 @@ class Observer:
         self.artwork_matcher=ArtworkMatcher(index) if index else None
         self.references = []
         for ref in self.profile.get('visual_references', []):
+            if not (ROOT/ref['image']).is_file():
+                continue
             self.references.append((ref, crop_region(read_image(ROOT/ref['image']), ref['rect'])))
         self.gold_refs = []
         import re

@@ -31,6 +31,8 @@ def ranking_html(report):
     from html import escape
     selection=report.get('move_report',{}).get('selection',{})
     selected=selection.get('selected') or {}
+    live=report.get('execution_diagnostic',{}).get('live_mode') or 'live_execution' in report
+    mode='LIVE INPUT' if live else 'DRY_RUN'
     def safe(value):return escape(str(value))
     rows=[]
     log_section=''
@@ -48,9 +50,9 @@ def ranking_html(report):
                row['reason'],', '.join(row.get('missing',[]))]
         rows.append('<tr class="'+css+'">'+''.join('<td>'+safe(c)+'</td>' for c in cells)+'</tr>')
     return ('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="3">'
-        '<title>Ranking BC+GRU — bez kliknięć</title><style>body{background:#111;color:#eee;font:15px sans-serif}'
+        '<title>Ranking BC+GRU '+mode+'</title><style>body{background:#111;color:#eee;font:15px sans-serif}'
         'table{border-collapse:collapse}td,th{border:1px solid #555;padding:6px}th{position:sticky;top:0;background:#222}'
-        '.selected{background:#16432b}img{max-width:100%}</style><h2>Ranking BC+GRU — diagnostyka bez kliknięć</h2>'
+        '.selected{background:#16432b}img{max-width:100%}</style><h2>Ranking BC+GRU '+mode+'</h2>'
         +log_section+'<p>Klatka: '+safe(report.get('timestamp','?'))+'</p><h3>Wybór z samego obrazu: '+safe(selected.get('name','brak'))+'</h3>'
         '<p>'+safe(selection.get('reason',''))+'</p><p>Najpierw potwierdzone aktywne ruchy, potem zachowania UI. '
         'Oceny modelu nie są pewnością rozpoznania. WaitUntilCombat/ObserveCombat są osobnymi '
@@ -239,7 +241,14 @@ def diagnostic_lines(report):
     execution=report.get('execution_diagnostic')
     if execution:
         calibration=execution['calibration']
-        lines += ['', 'WYKONAWCA: DIAGNOSTYKA BEZ KLIKNIEC',
+        result = report.get('live_execution') or {}
+        mode = 'LIVE INPUT' if execution.get('live_mode') or result else 'DIAGNOSTYKA BEZ KLIKNIEC'
+        if result:
+            lines.insert(0, 'LIVE INPUT '+str(result.get('status'))+' '+str(result.get('reason')))
+        if report.get('hero_option_plan'):
+            option = report['hero_option_plan']
+            lines.append('Portret UI '+str(option.get('action'))+' '+str(option['status'])+' '+str(option.get('reason','')))
+        lines += ['', 'WYKONAWCA: '+mode,
                   'Rozmiar: '+str(calibration['frame_size'])+'; skala: '+str(calibration['profile_scale']),
                   'Polozenie okna: '+str(calibration['screen_logical_origin']),
                   'Bramka wykonawcy: '+execution['status']]
@@ -252,7 +261,7 @@ def diagnostic_lines(report):
         for reason in execution['reasons']: lines.append('BLOKADA: '+reason)
     lines += ['', 'Pewnosc jest statusem dowodu, nie procentem.',
               'Pelna lista brakujacych pol jest w report.json.',
-              'Nie sterujemy klientem; nie uzupelniamy stanu symulacja.']
+              'Nie uzupelniamy stanu symulacja.']
     return lines
 
 

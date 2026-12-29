@@ -27,6 +27,12 @@ class Input(C.Structure):
     _fields_ = [("type", C.c_uint32), ("data", InputData)]
 
 
+def _absolute_pixel(offset, size):
+    if not (0 <= offset < size <= 65536):
+        raise ValueError("Virtual desktop cannot be mapped exactly")
+    return ((2*offset+1)*65536)//(2*size)
+
+
 class MouseController:
     """Coordinates are relative to the target window's client area."""
 
@@ -116,7 +122,8 @@ class MouseController:
         left, top, width, height = (self.user.GetSystemMetrics(i) for i in (76, 77, 78, 79))
         if not (left <= point.x < left + width and top <= point.y < top + height):
             raise ValueError("Mouse coordinates outside the virtual desktop")
-        return ((point.x - left) * 65536 + width // 2) // width, ((point.y - top) * 65536 + height // 2) // height
+        # SendInput truncates normalized coordinates. Aim at each pixel's centre.
+        return _absolute_pixel(point.x-left, width), _absolute_pixel(point.y-top, height)
 
     def _check_running(self):
         if self.stop_requested is not None and self.stop_requested():

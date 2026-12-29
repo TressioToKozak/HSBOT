@@ -250,6 +250,8 @@ def _diagnostic_run(args,journal):
                 occlusions=[p['bbox'] for p in previews+floating],unassigned_cards=bool(floating),
                 detections=detections, **offline_hand)
             knowledge['transient_card_candidates']=floating
+            knowledge['shop_overlay_candidates'] = [box for box in (preview_candidates or [])
+                if box[1] < 494 and box[1]+box[3] > 304 and box[0] < 1520 and box[0]+box[2] > 400]
             slot_review=dict(applied=False,reason='Domyslnie geometria dynamiczna, bez hashy screenshotow')
             if slot_reviews:knowledge,slot_review=slot_reviews.apply(frame,knowledge)
             timings['detection_slots']=time.monotonic()-stage
@@ -318,9 +320,15 @@ def _diagnostic_run(args,journal):
                 report['recommendation']=dict(status='blocked',action=None,agent='partial_bc_v1',
                     reason='Menu Ustawki: brak aktywnej partii; wykonanie zablokowane')
             elif scene in ('hero_selection','selection'):
+                if scene == 'hero_selection':
+                    from hs_observer.live_execution import hero_option_plan
+                    report['hero_option_plan'] = hero_option_plan(
+                        report, frame_id, hashlib.sha256(frame.tobytes()).hexdigest(),
+                        metadata, observer.profile, frame.shape)
                 selected=report.get('move_report',{}).get('selection',{}).get('selected')
                 report['recommendation']=dict(status='blocked',action=None,agent='partial_bc_v1',
-                    reason='Opcja wybrana diagnostycznie; wykonanie i jego skutek niepotwierdzone, wejscie wylaczone' if selected else
+                    reason='Osobny plan wyboru portretu UI. Akceptacja niepotwierdzona.' if report.get('hero_option_plan',{}).get('status')=='planned' else
+                    'Niepotwierdzony skutek opcji wyboru' if selected else
                     'Ekran wyboru: brak potwierdzonych opcji, blokad lub mapowania Choose na sloty klienta')
             stage=time.monotonic()
             report['frame_age_seconds']=stage-capture_clock

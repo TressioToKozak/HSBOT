@@ -67,6 +67,7 @@ class ExecutionRegressions(unittest.TestCase):
 
     def test_confirmed_freeze_cannot_be_immediately_undone(self):
         r = report()
+        r['current_observation']['fields'] = dict(frozen=dict(value=False,status='confirmed'))
         r['ui_intent_plan'] = dict(status='planned', frame_id='frame_1', window_id=42,
             contract=dict(action=2,status='confirmed',frame_id='frame_1',frame_token='current-frame',window_id=42),
             target=dict(kind='click_preview',frame_kind='source',client_pixels=[100,200],frame_sha256='current-frame'))
@@ -77,3 +78,27 @@ class ExecutionRegressions(unittest.TestCase):
         r['ui_intent_plan']['contract']['frame_id'] = 'frame_3'
         self.assertEqual(self.session.step(r,'frame_3','animated','current-frame',10)['status'],'waiting')
         self.mouse.left_click.assert_called_once()
+
+    def test_skip_selected_without_plan(self):
+        r = report()
+        r['move_report']['selection']['selected'] = dict(action=9,rank=1)
+        result = self.submit(r)
+        self.assertEqual((result['action'],result['model_rank']), (8,2))
+        self.mouse.drag_and_drop.assert_called_once()
+
+    def test_freeze_requires_known_initial_value(self):
+        r = report()
+        r['ui_intent_plan'] = dict(status='planned', frame_id='frame_1', window_id=42,
+            contract=dict(action=2,status='confirmed',frame_id='frame_1',frame_token='current-frame',window_id=42),
+            target=dict(kind='click_preview',frame_kind='source',client_pixels=[100,200],frame_sha256='current-frame'))
+        r['move_report']['selection']['ranking'] = [dict(action=2,rank=1)]
+        self.assertEqual(self.submit(r)['status'], 'blocked')
+        self.mouse.left_click.assert_not_called()
+
+    def test_absolute_pixel_round_trip(self):
+        from mouse_controller import _absolute_pixel
+        for size in (1080,1920,3840,5120,65536):
+            for x in range(size):
+                self.assertEqual(_absolute_pixel(x,size)*size//65536,x)
+        with self.assertRaises(ValueError):
+            _absolute_pixel(1,65537)

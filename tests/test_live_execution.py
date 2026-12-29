@@ -143,6 +143,7 @@ class LiveExecutionTests(unittest.TestCase):
 
     def test_click_freeze_plan_from_bound_frame(self):
         r = report()
+        r['current_observation']['fields'] = dict(frozen=dict(value=False,status='confirmed'))
         r['ui_buy_intent_plans'] = []
         r['ui_intent_plan'] = dict(status='planned', frame_id='frame_1',
           window_id=42, reasons=[], contract=dict(action=2,status='confirmed',

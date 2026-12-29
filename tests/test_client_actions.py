@@ -87,6 +87,33 @@ def test_real_hero_options_mapping_and_no_false_commit():
     assert result['hero_selection']['accept_enabled']['status']=='confirmed'
     assert result['hero_selection']['accept_enabled']['value'] is False
     assert result['hero_selection']['accept_bbox']['status']=='confirmed'
+    from hs_observer.live_execution import hero_option_plan, select_plan
+    from hs_observer.knowledge import reconstruct
+    state = reconstruct(dict(fields={},phase=dict(value='hero_selection',status='observed'),
+                         **{area:dict(candidates=[]) for area in ('shop','board','hand')}))
+    state.update(result)
+    logits = torch.zeros(245)
+    logits[31] = 10
+    annotated = copy.deepcopy(state)
+    for option in annotated['hero_selection']['options']:
+        option['name']['observed_at']='test-timestamp'
+        option['identity']['source_frame']='f1'
+    selection = rank_actions(logits, annotated, {})
+    meta = dict(window=dict(id=42),screenshot=dict(width=1920,height=1080,originX=0,originY=0))
+    token = state['client_evidence_frame']
+    r = dict(current_observation=state,move_report=dict(selection=selection),
+             capture_metadata=meta,live_frame=True)
+    plan = hero_option_plan(r,'f1',token,meta,PROFILE,image.shape)
+    assert plan['status']=='planned',plan
+    r['hero_option_plan']=plan
+    assert select_plan(r,'f1',token,42,current_contract)['command']['point']==dict(x=1150,y=500)
+    assert select_plan(r,'f1','old',42,current_contract) is None
+    assert select_plan(r,'f1',token,43,current_contract) is None
+    plan['target']['plan']['point']['x']=1
+    assert select_plan(r,'f1',token,42,current_contract) is None
+    state['hero_selection']['accept_enabled']=fact()
+    assert hero_option_plan(r,'f1',token,meta,PROFILE,image.shape)['status']=='blocked'
+
     assert verify_hero_accept(result,dict(phase=confirmed('shopping')))['status']=='unknown'
     _,occluded=observer.update(np.zeros_like(image),state,PROFILE)
     assert 'select_hero' not in occluded['confirmed_types']
@@ -223,3 +250,26 @@ def test_complete_fixture_flow_hero_buy_play_sell_refresh_upgrade_freeze_combat_
     state['phase']=confirmed('game_over')
     assert rank_actions(torch.zeros(245),state,{})['status']=='complete'
     assert actions==[8,46,16,1,3,2,0]
+
+
+def test_frost_requires_distinct_clear_frames():
+    from hs_observer.dynamic_slots import DynamicSlots
+    from hs_observer.knowledge import reconstruct
+    reader, slots = ClientActionObserver(), DynamicSlots()
+    def observe(name, covered=False):
+        frame = read_image(ROOT/('vision_data/live_'+name+'_20261101.png'))
+        state = reconstruct(dict(fields={},phase=dict(value='shopping',status='observed'),
+            **{area:dict(candidates=[]) for area in ('shop','board','hand')}))
+        state,_ = slots.update(frame,state,PROFILE)
+        if covered:state['shop_overlay_candidates']=[[500,340,240,300]]
+        state,_ = reader.update(frame,state,PROFILE)
+        return state['fields']['frozen']
+    assert observe('shopping_t4')['status']=='uncertain'
+    assert observe('shopping_t4')['status']=='uncertain'
+    normal=observe('shopping_t4_next')
+    assert normal['status']=='confirmed' and normal['value'] is False
+    assert observe('frozen_shop')['status']=='uncertain'
+    ice=observe('frozen_shop_next')
+    assert ice['status']=='confirmed' and ice['value'] is True
+    assert observe('frozen_shop',True)['status']=='unknown'
+    assert observe('frozen_shop_next')['status']=='uncertain'

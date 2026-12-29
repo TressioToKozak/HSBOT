@@ -108,6 +108,8 @@ def correlation(a,b,mask):
 
 
 def hand_positions(image,empty_reference):
+    if empty_reference is None:
+        return dict(boxes=[],complete=False,reason='missing_hand_reference',signals={})
     # Background comparison supplies positive coverage evidence, not card IDs.
     # A merged fan/zoomed card remains incomplete instead of inventing a count.
     x0,y0,w,h=520,925,680,155
@@ -156,7 +158,8 @@ def hand_positions(image,empty_reference):
 
 class DynamicSlots:
     def __init__(self,empty_background=None):
-        self.empty_reference=read_image(empty_background or ROOT/'vision_data/hearthstone_screen.png')
+        path=Path(empty_background) if empty_background is not None else ROOT/'vision_data/hearthstone_screen.png'
+        self.empty_reference=read_image(path) if empty_background is not None or path.is_file() else None
         self.previous={};self.phase=None
         self.geometry_cache=PixelCache(12)
 
