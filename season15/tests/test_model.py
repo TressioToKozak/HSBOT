@@ -1,9 +1,13 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
 import taverngym
 import torch
 
 from season15 import contract as C
+from season15 import model as model_module
 from season15.evaluate import play
 from season15.model import Agent, load, masked, save
 from season15.session import VerifiedMatch, legal_mask
@@ -85,3 +89,18 @@ def test_deterministic_policy_cannot_loop_forever():
     places, actions = play(Stubborn(), range(40, 46))
     assert len(places) == 6 and actions['repeats_avoided'] > 0 and actions['cancel'] > 0
     assert actions['turns_cut_off'] > 0
+
+
+def test_published_config_matches_the_code():
+    config = json.loads((Path(model_module.__file__).parent / 'model_config.json').read_text('utf-8'))
+    contract = C.check()
+    assert all(config['engine'][k] == contract[k]
+               for k in ('game_version', 'rules_version', 'source_hash', 'catalog_sha256'))
+    for part, shape, slices in ((config['input']['features'], C.N_FEATURES, C.FEATURES),
+                                (config['input']['cards'], C.N_CARD_SLOTS, C.CARDS)):
+        assert part['shape'] == [shape]
+        assert {b['name']: slice(b['start'], b['stop']) for b in part['blocks']} == slices
+    size = config['architecture']
+    assert [size[k] for k in ('embedding', 'token', 'context')] == [
+        model_module.EMBED, model_module.TOKEN, model_module.CONTEXT]
+    assert size['parameters'] == sum(p.numel() for p in model_module.Agent().parameters())

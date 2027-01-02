@@ -19,6 +19,13 @@ TavernGym ── 3497 cech + 124 karty ──> Agent ── 245 ocen ──> mas
 | `gestures.py` | Układ okna; akcja → gest oraz niezależnie gest → akcja |
 | `app.py` | Okno, sterowanie myszą, podgląd decyzji, kolejne partie |
 | `train.py`, `evaluate.py` | Trening i ocena |
+| `model_config.json` | Konfiguracja modelu, format wejścia i wyjścia, dane checkpointu |
+
+Poza tym katalogiem używany jest `mouse_controller.py` (wysyłanie zdarzeń myszy).
+
+**Stan gry** agent dostaje bezpośrednio z silnika (`observe()` w `app.py` i `Game.observe`). Starsze moduły
+odczytu obrazu (`hs_observer/`, `hearthstone_vision.py`) są w repozytorium, ale dotyczą wersji 36.6.3
+i nie są połączone z tym agentem.
 
 ## Dane wejściowe
 
@@ -121,12 +128,26 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --no-deps (Get-Item ..\AutoTavern-37.2.2\dist\*.whl)
 ```
 
-Modelu nie ma w repozytorium. Umieść go w `runs\season15\best_agent.pt` albo wytrenuj:
+### Checkpoint modelu
 
-```powershell
-.\.venv\Scripts\python.exe -m season15.train clone --minutes 12
-Copy-Item runs\season15\<sesja>_clone\agent.pt runs\season15\best_agent.pt
-```
+`best_agent.pt` (3,6 MB) nie jest w repozytorium i nie ma adresu do pobrania. Są dwie możliwości:
+
+1. **Masz plik:** skopiuj go do `runs\season15\best_agent.pt` i porównaj skrót z `model_config.json`:
+
+   ```powershell
+   (Get-FileHash runs\season15\best_agent.pt -Algorithm SHA256).Hash
+   ```
+
+2. **Odtwórz go** (12 minut na procesorze):
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m season15.train clone --minutes 12
+   Copy-Item (Get-Item runs\season15\*_clone\agent.pt | Select-Object -Last 1) runs\season15\best_agent.pt
+   .\.venv\Scripts\python.exe -m season15.evaluate runs\season15\best_agent.pt --games 200
+   ```
+
+Trening ma limit czasu, więc nowy model będzie podobny, ale nie identyczny: inny skrót i nieco inny wynik.
+Punkt odniesienia to średnie miejsce 4,80 ± 0,30.
 
 Grafiki kart są opcjonalne. Bez nich okno pokazuje nazwy i statystyki.
 
@@ -153,9 +174,11 @@ Plik `runs\STOP_TRAINING` kończy trening i zapisuje model. Usuń go przed kolej
 
 ## Stan testów i ograniczenia
 
-- 64 testy przechodzą. Pełne partie w ukrytym oknie, także kilka pod rząd, kończą się bez błędów.
-- **Niesprawdzone:** partia z fizycznym kursorem, prawdziwy klawisz ESC i wyświetlanie na pełnym ekranie.
-- **Niesprawdzone:** instalacja od zera według powyższej instrukcji na czystym komputerze.
+- 65 testów przechodzi. Pełne partie w ukrytym oknie, także kilka pod rząd, kończą się bez błędów.
+- Fizyczny kursor, pełny ekran 1920×1080: jedna pełna partia, 167 ruchów, 0 powtórzonych gestów, 79 s
+  przy `--speed 2.5`. ESC w trakcie przeciągania zwolnił przycisk w ok. 60 ms i nie wykonał ruchu.
+- Instalacja według powyższej instrukcji przeszła na świeżej kopii repozytorium, na komputerze z gotowym
+  Pythonem, Rustem i MSVC. Kompilacja silnika trwała ok. 6 minut.
 - Pełny trening PPO nie został ukończony. Przerwało go zapętlenie, które usuwa `NoRepeat`.
 - Zgodność wszystkich kart z prawdziwą grą nie jest potwierdzona. Znany błąd silnika: Efficient Engineer
   i Timewarped Engineer przy Drakkari Enchanter.

@@ -1,0 +1,165 @@
+{
+  "format": "season15-v1",
+  "engine": {
+    "game_version": "37.2.2.260263",
+    "rules_version": "37.2.2",
+    "source_hash": "713517e71aaef10b",
+    "catalog_sha256": "c9b1f463ef2e09c9c651075b208d08772118140152789eb387e6872a05c03b61",
+    "repository": "https://github.com/MCG-NJU/AutoTavern",
+    "pull_request": 5,
+    "commit": "4dcbdc8"
+  },
+  "input": {
+    "features": {
+      "dtype": "float32",
+      "shape": [
+        3497
+      ],
+      "transform": "sign(x) * log1p(abs(x)), applied inside the model",
+      "blocks": [
+        {
+          "name": "global",
+          "entities": 1,
+          "features_per_entity": 68,
+          "start": 0,
+          "stop": 68
+        },
+        {
+          "name": "board",
+          "entities": 7,
+          "features_per_entity": 34,
+          "start": 68,
+          "stop": 306
+        },
+        {
+          "name": "hand",
+          "entities": 10,
+          "features_per_entity": 43,
+          "start": 306,
+          "stop": 736
+        },
+        {
+          "name": "shop",
+          "entities": 8,
+          "features_per_entity": 43,
+          "start": 736,
+          "stop": 1080
+        },
+        {
+          "name": "choice",
+          "entities": 16,
+          "features_per_entity": 43,
+          "start": 1080,
+          "stop": 1768
+        },
+        {
+          "name": "opponent",
+          "entities": 7,
+          "features_per_entity": 9,
+          "start": 1768,
+          "stop": 1831
+        },
+        {
+          "name": "opponent_board",
+          "entities": 49,
+          "features_per_entity": 34,
+          "start": 1831,
+          "stop": 3497
+        }
+      ]
+    },
+    "cards": {
+      "dtype": "int32",
+      "shape": [
+        124
+      ],
+      "vocabulary": 4288,
+      "empty": 0,
+      "blocks": [
+        {
+          "name": "misc",
+          "slots": 19,
+          "start": 0,
+          "stop": 19
+        },
+        {
+          "name": "board",
+          "slots": 7,
+          "start": 19,
+          "stop": 26
+        },
+        {
+          "name": "hand",
+          "slots": 10,
+          "start": 26,
+          "stop": 36
+        },
+        {
+          "name": "shop",
+          "slots": 8,
+          "start": 36,
+          "stop": 44
+        },
+        {
+          "name": "choice",
+          "slots": 16,
+          "start": 44,
+          "stop": 60
+        },
+        {
+          "name": "trinket",
+          "slots": 8,
+          "start": 60,
+          "stop": 68
+        },
+        {
+          "name": "opponent",
+          "slots": 7,
+          "start": 68,
+          "stop": 75
+        },
+        {
+          "name": "opponent_board",
+          "slots": 49,
+          "start": 75,
+          "stop": 124
+        }
+      ]
+    },
+    "legal_mask": {
+      "dtype": "bool",
+      "shape": [
+        245
+      ]
+    }
+  },
+  "output": {
+    "logits": [
+      245
+    ],
+    "value": [
+      1
+    ]
+  },
+  "architecture": {
+    "embedding": 24,
+    "token": 48,
+    "context": 256,
+    "recurrent": false,
+    "parameters": 902917
+  },
+  "checkpoint": {
+    "path": "runs/season15/best_agent.pt",
+    "bytes": 3628752,
+    "sha256": "752798e1de79ab26c9bd4e37044104c8cef2c3e0f658234b7d07559b94b01d8c",
+    "training": {
+      "phase": "clone",
+      "decisions": 1196032,
+      "games_started": 1105
+    },
+    "command": "python -m season15.train clone --minutes 12",
+    "heldout_games": 200,
+    "heldout_mean_place": 4.795,
+    "heldout_ci95": 0.298
+  }
+}
