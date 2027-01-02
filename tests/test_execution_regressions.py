@@ -102,3 +102,9 @@ class ExecutionRegressions(unittest.TestCase):
                 self.assertEqual(_absolute_pixel(x,size)*size//65536,x)
         with self.assertRaises(ValueError):
             _absolute_pixel(1,65537)
+
+    def test_provisional_wait_does_not_hide_validated_buy(self):
+        r = report()
+        r['move_report']['selection']['selected'] = dict(action=0,status='diagnostic_legal_ui_proposal')
+        self.assertEqual(self.submit(r)['action'],8)
+        self.mouse.drag_and_drop.assert_called_once()

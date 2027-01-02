@@ -77,6 +77,20 @@ class LiveExecutionTests(unittest.TestCase):
         self.controller.emergency_stop.assert_called_once()
         self.assertEqual(self.submit()['status'], 'stopped')
 
+    def test_journal_delay_expires_only_the_unsubmitted_plan(self):
+        def slow_journal(record):
+            self.now = 17
+        result = self.submit(before_input=slow_journal)
+        self.assertEqual(result['reason'], 'preflight_expired_before_dispatch')
+        self.assertFalse(result['stop'])
+        self.controller.drag_and_drop.assert_not_called()
+        self.assertEqual(self.session.attempted, 0)
+        fresh = report()
+        plan = fresh['ui_buy_intent_plans'][0]
+        plan['frame_id'] = plan['contract']['frame_id'] = 'fresh'
+        self.assertEqual(self.session.step(fresh, 'fresh', 'new', 'current-frame', 17)['status'], 'submitted')
+        self.controller.drag_and_drop.assert_called_once()
+
     def test_no_archived_input(self):
         r = report()
         r['live_frame'] = False

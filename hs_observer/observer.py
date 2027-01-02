@@ -103,7 +103,7 @@ class Observer:
             if re.fullmatch(r'\d+_\d+',path.stem):
                 self.gold_refs.append((path.stem.replace('_','/'),read_image(path)))
 
-    def analyze(self, frame, *, scene_confirmed=False):
+    def analyze(self, frame, *, scene_confirmed=False, non_play=False):
         state = dict(schema_version=1, image_size=[frame.shape[1],frame.shape[0]],
                      fields={}, phase=unknown("Brak dowodu fazy"),
                      shop=unknown("Niepotwierdzony sklad sklepu"),
@@ -111,6 +111,10 @@ class Observer:
                      hand=unknown('Niepotwierdzony sklad reki'),hero=unknown('Nieznany bohater'),controls={},warnings=[])
         state['bg_catalog']=dict(scope='battlegrounds_only',artwork_index=str(self.artwork_matcher.path) if self.artwork_matcher else None,
                                  variant_and_live_stats_verified=False)
+        if non_play:
+            state['fields']={name:unknown('HUD outside shopping') for name in
+                ('health','armor','gold','tavern','refresh_price','upgrade_price','freeze_price')}
+            return state
         regions = self.profile['regions']
         crops = {}
         for name, rect in regions.items():

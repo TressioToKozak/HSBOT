@@ -1,7 +1,6 @@
 """Battlegrounds assistant; live input requires an explicit opt-in."""
 import argparse
 import os
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -68,6 +67,10 @@ def _diagnostic_run(args,journal):
     shadow = ShadowCycle() if getattr(args, 'shadow_cycle', False) else None
     image_plans = getattr(args, 'offline_ui_plans', False)
     journal.event('session_start',mode='live_input' if live_input else 'diagnostic',input_enabled=live_input)
+    # Several OCR subprocesses run concurrently. Avoid multiplying OpenMP
+    # workers per subprocess on a six-core CPU. Respect explicit overrides.
+    import os
+    os.environ.setdefault('OMP_THREAD_LIMIT','1')
     agent=PartialRecommender(args.checkpoint)
     observer=Observer(profile=args.profile or ROOT/'hs_observer/live_profile.json')
     tracker=GameStateTracker(journal.path.name)
@@ -132,7 +135,6 @@ def _diagnostic_run(args,journal):
         (journal.path/'panel.html').write_text((journal.path/'panel.html').read_text(encoding='utf-8').replace('diagnostyka bez kliknięć','live input').replace('Diagnostyka — bez kliknięć','LIVE INPUT — podgląd planów diagnostycznych'),encoding='utf-8')
     else:
         print('DIAGNOSTYKA BEZ KLIKNIEC. Zapis:',journal.path,flush=True)
-    phase_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='scene')
     def read_scene(frame):
         return client_observer.phase(frame, scene_from_references(frame, observer.profile))
 
@@ -166,20 +168,31 @@ def _diagnostic_run(args,journal):
                         journal.event('emergency_stop',reason='capture_error_limit',input_sent=False);break
                     time.sleep(max(1,args.interval));continue
             capture_clock=time.monotonic()
+            if consecutive_errors:
+                # A capture gap breaks consecutive-frame evidence. Restart temporal
+                # state while retaining only deterministic pixel/asset caches.
+                temporal=TemporalVision()
+                dynamic_slots.previous.clear()
+                client_observer.previous.clear()
+                client_observer.option_art.clear()
+                client_observer.last_selection=None
+                hand_verifier.slot_history.clear()
+                hand_verifier.tier_history.clear()
+                hand_verifier.live_references.references.clear()
+                motion_memory=CardMotionMemory(horizon=6,max_gap=5)
+                tracker=GameStateTracker(journal.path.name)
+                guard=ObservationGuard()
+                previous_zones.clear()
+                previous_digest=None
+                journal.event('recognition_gap_reset',errors=consecutive_errors,input_sent=False)
             timings={'image_read' if images else 'capture':capture_clock-capture_started}
             stamp,digest=now(),pixel_hash(frame)
             stage=time.monotonic()
-            phase_job = phase_pool.submit(read_scene, frame)
             try:
-                raw=observer.analyze(frame,scene_confirmed=lambda: phase_job.result() is not None)
-                scene=phase_job.result()
+                scene=read_scene(frame)
+                raw=observer.analyze(frame, scene_confirmed=scene is not None,
+                    non_play=scene in ('hero_selection','selection','game_over','lobby'))
             except RuntimeError as error:
-                phase_job.cancel()
-                if not phase_job.cancelled():
-                    try:
-                        phase_job.result()
-                    except RuntimeError:
-                        pass
                 consecutive_errors+=1
                 cv2.imencode('.png',frame)[1].tofile(str(journal.path/(frame_id+'_failure.png')))
                 journal.event('recognition_error',frame_id=frame_id,reason=str(error),image=frame_id+'_failure.png',input_sent=False)
@@ -321,10 +334,14 @@ def _diagnostic_run(args,journal):
                     reason='Menu Ustawki: brak aktywnej partii; wykonanie zablokowane')
             elif scene in ('hero_selection','selection'):
                 if scene == 'hero_selection':
-                    from hs_observer.live_execution import hero_option_plan
+                    from hs_observer.live_execution import hero_accept_preview, hero_option_plan
                     report['hero_option_plan'] = hero_option_plan(
                         report, frame_id, hashlib.sha256(frame.tobytes()).hexdigest(),
                         metadata, observer.profile, frame.shape)
+                    report['hero_accept_plan'] = hero_accept_preview(
+                        report, frame_id, report['hero_option_plan']['frame_token'], metadata,
+                        observer.profile, frame.shape, stopped=Path(stop_file).exists())
+
                 selected=report.get('move_report',{}).get('selection',{}).get('selected')
                 report['recommendation']=dict(status='blocked',action=None,agent='partial_bc_v1',
                     reason='Osobny plan wyboru portretu UI. Akceptacja niepotwierdzona.' if report.get('hero_option_plan',{}).get('status')=='planned' else
@@ -406,6 +423,7 @@ def _diagnostic_run(args,journal):
             plan_window = window_still_matches(metadata) if live and same_window is True else same_window
             plan_clock = time.monotonic()
             plan_stopped = Path(stop_file).exists()
+            validation_clock=time.monotonic()
             ui_plan = freeze_plan(
                 report, frame, observer.profile, frame_id,
                 window_current=plan_window, stopped=plan_stopped,
@@ -417,8 +435,16 @@ def _diagnostic_run(args,journal):
                 ui_report, frame, observer.profile, frame_id, window_current=plan_window,
                 stopped=plan_stopped, source_age=plan_clock-capture_clock if live else None,
                 image_only=image_plans)
+            timings['ui_plan_construction']=time.monotonic()-validation_clock
+            report['analysis_to_ui_plans_seconds']=time.monotonic()-capture_clock
             report['ui_buy_intent_plans'] = [p for p in ui_card_plans if p['intent'] == 'buy']
             report['ui_play_sell_intent_plans'] = [p for p in ui_card_plans if p['intent'] != 'buy']
+            if image_plans:
+                from hs_observer.shadow_cycle import offline_choice, offline_control_plans
+                report['offline_control_plans'] = [] if plan_stopped else offline_control_plans(
+                    report, frame_id, frame.shape, observer.profile)
+                report['offline_decision'] = offline_choice(report, frame_id, plan_stopped)
+                journal.event('offline_decision', frame_id=frame_id, **report['offline_decision'])
             if getattr(args, 'save_plan_overlays', False):
                 save_crops(frame, buy_observation, journal.path)
                 for plan in ui_card_plans:
@@ -522,7 +548,6 @@ def _diagnostic_run(args,journal):
         journal.event('error',input_sent=None if live_input else False,error_type=type(error).__name__,message=str(error))
         raise
     finally:
-        phase_pool.shutdown(wait=True, cancel_futures=True)
         mouse.emergency_stop()
         if live_executor is not None:live_executor.stop()
         with (journal.path/'events.jsonl').open(encoding='utf-8') as stream:

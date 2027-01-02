@@ -21,10 +21,12 @@ class HandCardVerifier:
         self.matcher=matcher;self.previous=None;self.streak=0;self.cache={};self.store=Path(store);self.slot_history={}
         snapshot=latest_snapshot(store)
         self.snapshot=str(snapshot)
-        catalog=json.loads((snapshot/'catalog.json').read_text(encoding='utf-8'))
+        catalog=json.loads((snapshot/'catalog.json').read_text(encoding='utf-8')) if snapshot else {'cards': []}
+        if snapshot is None:
+            self.matcher=None
         self.rows={r['hsbg_id']:r for r in catalog['cards'] if r['variant']=='normal'}
         self.has_gold={r['hsbg_id'] for r in catalog['cards'] if r['variant']=='golden'}
-        assets=json.loads((snapshot/'assets.json').read_text(encoding='utf-8'))
+        assets=json.loads((snapshot/'assets.json').read_text(encoding='utf-8')) if snapshot else []
         self.assets={a['key']:a for a in assets if a['role']=='render' and a['status']=='ok'}
         self.sift=cv2.SIFT_create(nfeatures=1500,contrastThreshold=.012)
         from .live_artwork_memory import LiveArtworkMemory
@@ -32,6 +34,7 @@ class HandCardVerifier:
         self.tier_history={};self.tier_source=None
         self.artwork_cache = PixelCache(64)
         self.detail_cache = PixelCache(64)
+        self.detail_features = PixelCache(12)
 
     def _reference(self,row):
         if row['key'] not in self.cache:
@@ -75,8 +78,11 @@ class HandCardVerifier:
                                       lambda: self._match_detail(gray,ids,tier))
 
     def _match_detail(self, gray, ids, tier):
-        gray=cv2.resize(gray,None,fx=4,fy=4)
-        kp,dq=self.sift.detectAndCompute(gray,None)
+        def extract():
+            enlarged=cv2.resize(gray,None,fx=4,fy=4)
+            points, descriptors=self.sift.detectAndCompute(enlarged,None)
+            return np.float32([p.pt for p in points]), descriptors
+        points,dq=self.detail_features.read(gray, (), extract)
         evidence=[]
         if dq is None:return None,evidence
         for card_id in sorted(ids):
@@ -90,13 +96,13 @@ class HandCardVerifier:
             pairs=cv2.BFMatcher().knnMatch(dr,dq,k=2)
             matches=[a for pair in pairs if len(pair)==2 for a,b in [pair] if a.distance<.75*b.distance]
             if len(matches)<4:continue
-            src=np.float32([kr[m.queryIdx].pt for m in matches]);dst=np.float32([kp[m.trainIdx].pt for m in matches])
+            src=np.float32([kr[m.queryIdx].pt for m in matches]);dst=np.float32([points[m.trainIdx] for m in matches])
             cv2.setRNGSeed(123)
             transform,mask=cv2.findHomography(src,dst,cv2.RANSAC,5)
             if transform is None or mask is None:continue
             inliers=int(mask.sum());selected=dst[mask.ravel().astype(bool)]
             if not len(selected):continue
-            coverage=float(cv2.contourArea(cv2.convexHull(selected)))/(gray.shape[0]*gray.shape[1]) if len(selected)>=3 else 0.
+            coverage=float(cv2.contourArea(cv2.convexHull(selected)))/(16*gray.shape[0]*gray.shape[1]) if len(selected)>=3 else 0.
             low=selected.min(axis=0)/4;high=selected.max(axis=0)/4
             evidence.append(dict(hsbg_id=card_id,name=row['name'],inliers=inliers,matches=len(matches),coverage=coverage,render_sha256=sha,
                 catalog_tier=row.get('tier'),observed_tier=tier,
@@ -126,7 +132,7 @@ class HandCardVerifier:
                 if not known(card.get('slot',{})) and not candidate:continue
                 slot=card['slot']['value'];key=(area,slot);seen.add(key)
                 self.previous,self.streak=self.slot_history.get(key,(None,0))
-                result,report=self.update(frame,result,profile,slot,area,allow_geometry_candidate=candidate)
+                _,report=self._update_slot(frame,result,profile,slot,area,candidate)
                 self.slot_history[key]=(self.previous,self.streak);reports.append(report)
         self.slot_history={k:v for k,v in self.slot_history.items() if k in seen}
         self.tier_history={k:v for k,v in self.tier_history.items() if k in seen}
@@ -134,7 +140,9 @@ class HandCardVerifier:
         return result,reports
 
     def update(self,frame,knowledge,profile,hand_slot=0,area='hand',allow_geometry_candidate=False):
-        result=copy.deepcopy(knowledge)
+        return self._update_slot(frame,copy.deepcopy(knowledge),profile,hand_slot,area,allow_geometry_candidate)
+
+    def _update_slot(self,frame,result,profile,hand_slot,area,allow_geometry_candidate):
         report=dict(slot=hand_slot,area=area,status='unknown',evidence=[],global_client_version='unknown')
         phase=result.get('phase',{})
         cards=result.get('zones',{}).get(area,{}).get('cards',[])

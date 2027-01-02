@@ -273,3 +273,120 @@ def test_frost_requires_distinct_clear_frames():
     assert ice['status']=='confirmed' and ice['value'] is True
     assert observe('frozen_shop',True)['status']=='unknown'
     assert observe('frozen_shop_next')['status']=='uncertain'
+
+
+def test_accept_evidence_resets_on_occlusion_and_timeout(monkeypatch):
+    from unittest.mock import Mock
+    observer = ClientActionObserver()
+    gray = np.full((1080,1920,3),100,np.uint8)
+    ocr=Mock(side_effect=['Akceptuj','',RuntimeError('timeout'),'Akceptuj','Akceptuj'])
+    monkeypatch.setattr('pytesseract.image_to_string',ocr)
+    for index,expected in enumerate(['unknown','unknown','unknown','unknown','confirmed']):
+        gray[810,891,0]=index  # independent cache keys
+        reading,_=observer.accept_button(gray)
+        assert reading['status']==expected
+    assert reading['value'] is False
+    color=gray.copy()
+    color[810:900,891:1046]=(0,185,235)
+    ocr.side_effect=None
+    ocr.return_value='Akceptuj'
+    assert observer.accept_button(color)[0]['status']=='uncertain'
+
+
+def test_reviewed_accept_style_requires_current_label_and_matching_pixels(tmp_path,monkeypatch):
+    import cv2
+    from unittest.mock import Mock
+    image=np.zeros((1080,1920,3),np.uint8)
+    image[810:900,891:1046]=(20,160,230)
+    cv2.putText(image,'Akceptuj',(893,858),0,1,(255,255,255),2)
+    reference=tmp_path/'active.png'
+    assert cv2.imwrite(str(reference),image)
+    profile={'hero_accept_references':[{'image':str(reference),'reviewed_active':True}]}
+    ocr=Mock(return_value='Akceptuj')
+    monkeypatch.setattr('pytesseract.image_to_string',ocr)
+    reader=ClientActionObserver()
+    assert reader.accept_button(image,profile)[0]['status']=='uncertain'
+    assert reader.accept_button(image,profile)[0]['source']=='reviewed_active_accept'
+    image[810:900,891:945]=0
+    assert reader.accept_button(image,profile)[0]['status']!='confirmed'
+
+
+def test_reviewed_hero_selection_then_accept_preview(tmp_path):
+    import cv2
+    from hs_observer.live_execution import hero_accept_preview
+    from hs_observer.client_actions import current_contract
+    image=np.zeros((1080,1920,3),np.uint8)
+    image[320:335,666:680]=255
+    reference=tmp_path/'selection.png'
+    assert cv2.imwrite(str(reference),image)
+    profile=dict(reference_size=[1920,1080],hero_accept_references=[dict(image=str(reference),
+        reviewed_active=True,selected_slot=1,selection_marker_xywh=[0,0,14,15])])
+    reader=ClientActionObserver()
+    enabled=confirmed(True)
+    options=[dict(physical_slot=i,bbox=[x,320,280,360],available=confirmed(True)) for i,x in enumerate((322,666,1010,1354))]
+    assert reader.selected_hero(image,profile,options,enabled)['status']=='uncertain'
+    chosen=reader.selected_hero(image,profile,options,enabled)
+    assert chosen['value']==1 and chosen['status']=='confirmed'
+    state=dict(phase=confirmed('hero_selection'),client_evidence_frame='current',hero_selection=dict(
+        complete=confirmed(True),options=options,selected_option=chosen,accept_enabled=enabled,
+        accept_bbox=confirmed([891,810,155,90])))
+    choice=dict(action=31,legality='confirmed',client_contract=current_contract(state,31))
+    report=dict(current_observation=state,move_report=dict(selection=dict(selected=choice)))
+    preview=hero_accept_preview(report,'f1','current',None,profile,image.shape)
+    assert preview['status']=='planned' and preview['target']['client_pixels']==[968.5,855]
+    assert not preview['execution_allowed']
+    choice.update(action=30,client_contract=current_contract(state,30))
+    assert hero_accept_preview(report,'f1','current',None,profile,image.shape)['status']=='blocked'
+    image[320:335,322:336]=255
+    assert reader.selected_hero(image,profile,options,enabled)['status']=='unknown'
+
+
+def test_portrait_accept_and_hud_receipts_use_the_same_slot():
+    from unittest.mock import Mock
+    from hs_observer.live_execution import LiveExecutionSession, hero_option_plan, hero_accept_preview
+    from hs_observer.client_actions import current_contract
+    from partial_agent.proposals import rank_actions
+    meta=dict(source='foreground_client_mss_physical_pixels',window=dict(id=42,title='Hearthstone'),
+              screenshot=dict(width=1920,height=1080,originX=20,originY=10))
+    options=[dict(physical_slot=i,portrait_token=str(i),bbox=[x,320,280,360],available=confirmed(True))
+             for i,x in enumerate((322,666,1010,1354))]
+    state=dict(phase=confirmed('hero_selection'),client_evidence_frame='a',hero_selection=dict(
+        complete=confirmed(True),options=options,selected_option=fact(),accept_enabled=confirmed(False)))
+    from hs_observer.knowledge import reconstruct
+    base=reconstruct(dict(fields={}, phase=dict(value='hero_selection',status='observed'),
+        **{area:dict(candidates=[]) for area in ('shop','board','hand')}))
+    state={**base,**state}
+    import torch
+    logits=torch.zeros(245)
+    logits[31]=100
+    def report():
+        return dict(current_observation=state,move_report=dict(selection=rank_actions(logits,state,{})),
+                    capture_metadata=meta,live_frame=True)
+    shape=(1080,1920,3)
+    r=report()
+    r['hero_option_plan']=hero_option_plan(r,'f1','a',meta,PROFILE,shape)
+    mouse=Mock(target_pid=100)
+    clock=[1.]
+    session=LiveExecutionSession(clock=lambda:clock[0],controller_factory=lambda *a,**k:mouse,
+                                 window_check=lambda m:True)
+    assert session.step(r,'f1','a','a',1.)['status']=='submitted'
+    state['client_evidence_frame']='b'
+    state['hero_selection'].update(accept_bbox=confirmed([891,810,155,90]),
+        accept_enabled=fact(True,'confirmed',source='reviewed_active_accept'),
+        selected_option=fact(1,'confirmed',source='reviewed_selected_row'))
+    r=report()
+    r['hero_accept_plan']=hero_accept_preview(r,'f2','b',meta,PROFILE,shape)
+    clock[0]=2.
+    r['hero_accept_plan']['window_id']=7
+    assert session.step(r,'f2','b','b',2.)['status']=='pending'
+    r['hero_accept_plan']['window_id']=42
+    options[1]['portrait_token']='rerolled'
+    assert session.step(r,'f2','b','b',2.)['status']=='pending'
+    options[1]['portrait_token']='1'
+    assert session.step(r,'f2','b','b',2.)['source']=='confirmed_hero_accept'
+    assert session.step(r,'f2','b','b',2.)['status']=='pending'
+    r['current_observation']=dict(phase=confirmed('shopping'),client_evidence_frame='c',
+        hero_choice_verification=dict(status='confirmed',physical_slot=1))
+    clock[0]=3.
+    assert session.step(r,'f3','c','c',3.)['status']=='verified'
+    assert mouse.left_click.call_count==2 and session.verified==2

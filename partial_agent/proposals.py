@@ -9,12 +9,12 @@ from hs_observer.knowledge import known
 from hs_observer.legal import visible_actions
 
 
-def assess(state, action, actions=None):
+def assess(state, action, actions=None, *, action_contracts=None):
     from hs_observer.play_validation import check_play
     actions=visible_actions(state) if actions is None else actions
     value=actions['values'][action]
     from hs_observer.client_actions import current_contract
-    client=current_contract(state,action)
+    client=current_contract(state,action) if action_contracts is None else action_contracts.get(action)
     client_confirmed=bool(client and client['status']=='confirmed' and action!=0 and value!=0)
     if client_confirmed:
         return dict(status='confirmed',reason=client['reason'],missing=[],specific_play_validation=check_play(state,action),
@@ -84,9 +84,16 @@ def rank_actions(scores,state,contract,conflicts=False):
     visible=visible_actions(state)
     version=state.get('client_version',{})
     matching=known(version) and version['value']==contract.get('client_version')
+    from hs_observer.client_actions import contracts
+    action_contracts = {}
+    if state.get('client_evidence_frame'):
+        for entry in contracts(state):
+            key = entry['action']
+            # Ambiguous entries have the same meaning as current_contract returning None.
+            action_contracts[key] = None if key in action_contracts else entry
     rows=[]
     for rank,action in enumerate(order,1):
-        assessment=assess(state,action,visible)
+        assessment=assess(state,action,visible,action_contracts=action_contracts)
         accepted=assessment['status']=='confirmed' and action not in (0,2)
         reason=assessment['reason']
         if action in (0,2):

@@ -14,7 +14,7 @@ class PixelCache:
         self.misses = 0
 
     def read(self, image, options, compute):
-        key = (image.shape, image.dtype.str, sha256(image.tobytes()).digest(), options)
+        key = (image.shape, image.dtype.str, sha256(memoryview(image) if image.flags.c_contiguous else image.tobytes()).digest(), options)
         with self.lock:
             if key in self.entries:
                 self.hits += 1

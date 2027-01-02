@@ -156,6 +156,8 @@ class ClientActionObserver:
     def __init__(self,reader=None,matcher=None):
         from .scene_reader import SceneReader
         self.scene_reader = SceneReader()
+        from .pixel_cache import PixelCache
+        self.hero_text_cache = PixelCache(32)
         self.reader=reader;self.matcher=matcher;self.previous={};self.hero_options=[];self.last_selection=None
         self.option_art={};self.sift=cv2.SIFT_create(nfeatures=1000,contrastThreshold=.012)
 
@@ -190,25 +192,98 @@ class ClientActionObserver:
         self.previous[key]=(signature,n)
         return n>=2
 
-    def accept_button(self,image):
+    def accept_button(self,image,profile=None):
         import re
         rect=[891,810,155,90];x,y,w,h=rect;crop=image[y:y+h,x:x+w]
-        text=pytesseract.image_to_string(cv2.resize(crop,None,fx=3,fy=3),lang='pol',config='--psm 7',timeout=4).casefold().strip()
+        try:
+            text=self.hero_text_cache.read(crop,(pytesseract.pytesseract.tesseract_cmd,'accept','pol'),lambda:
+                pytesseract.image_to_string(cv2.resize(crop,None,fx=3,fy=3),lang='pol',config='--psm 7',timeout=4).casefold().strip())
+        except RuntimeError:
+            self.previous.pop('accept_label',None)
+            self.previous.pop('accept_verified_style',None)
+            return fact(reason='Accept OCR unavailable'),fact(reason='Accept label unavailable')
         hsv=cv2.cvtColor(crop,cv2.COLOR_BGR2HSV)
         gray_fraction=float((hsv[:,:,1]<55).mean())
         gold_fraction=float((cv2.inRange(hsv,(15,90,110),(45,255,255))>0).mean())
         label=any(len(word)==8 and sum(a!=b for a,b in zip(word,'akceptuj'))<=1 for word in re.findall('[a-z]+',text))
-        stable=self.stable('accept_label',label) if label else False
+        appearance = 'gray' if gray_fraction>.75 and gold_fraction<.05 else 'gold' if gold_fraction>.18 else None
+        if not label or appearance != 'gold':
+            self.previous.pop('accept_verified_style',None)
+        if label and appearance:
+            stable=self.stable('accept_label',appearance)
+        else:
+            self.previous.pop('accept_label',None)
+            stable=False
         evidence=[dict(text=text,gray_fraction=gray_fraction,gold_fraction=gold_fraction)]
         bbox=fact(rect,'confirmed' if stable else 'uncertain',source='accept_label_geometry',evidence=evidence) if label else fact()
         if label and stable and gray_fraction>.75 and gold_fraction<.05:
             enabled=fact(False,'confirmed',source='observed_gray_accept_button',evidence=evidence,
                          reason='Widoczna szara wersja przycisku; brak potwierdzonego zatwierdzenia')
         elif label and gold_fraction>.18:
+            # Positive styles must come from a reviewed active button capture.
+            from .observer import ROOT, strict_match
+            from .capture import reference_crop
+            references=[]
+            for item in (profile or {}).get('hero_accept_references', []):
+                if item.get('reviewed_active') is not True:
+                    continue
+                try:
+                    patch=reference_crop(ROOT/item['image'],rect,(1920,1080))
+                except (KeyError,OSError,ValueError):
+                    continue
+                references.append((True,patch))
+            hit=strict_match(crop,references,max_error=2)
+            if hit.get('value') is True:
+                if self.stable('accept_verified_style',True):
+                    return fact(True,'confirmed',source='reviewed_active_accept',
+                                evidence=evidence+hit['evidence']),bbox
+            else:
+                self.previous.pop('accept_verified_style',None)
             enabled=fact(True,'uncertain',source='uncalibrated_gold_accept_candidate',evidence=evidence,
                          reason='Barwny kandydat; brak rzeczywistych pozytywnych klatek do walidacji')
         else:enabled=fact(reason='Brak potwierdzonego stylu aktywnego przycisku',evidence=evidence)
         return enabled,bbox
+
+    def selected_hero(self, image, profile, options, enabled):
+        """Match a reviewed selected row including its highlight and alternatives."""
+        from .capture import reference_crop
+        from .observer import ROOT, strict_match
+        hits = {}
+        if value(enabled) is True:
+            for ref in profile.get('hero_accept_references', []):
+                slot = ref.get('selected_slot')
+                marker = ref.get('selection_marker_xywh')
+                if (ref.get('reviewed_active') is not True or type(slot) is not int or not 0 <= slot < 4
+                        or not isinstance(marker, list) or len(marker) != 4
+                        or any(type(n) is not int for n in marker)):
+                    continue
+                dx,dy,w,h = marker
+                if min(dx,dy) < 0 or min(w,h) < 8 or dx+w > 280 or dy+h > 360:
+                    continue
+                # A reviewed border marker is compared against both the selected
+                # and unselected appearances from the same reference screenshot.
+                if dx >= 20 and dy >= 20 and dx+w <= 260 and dy+h <= 340:
+                    continue
+                try:
+                    refs = [(i == slot, reference_crop(ROOT/ref['image'], [x+dx,320+dy,w,h], (1920,1080)))
+                            for i,x in enumerate((322,666,1010,1354))]
+                except (KeyError, OSError, ValueError):
+                    continue
+                labels = []
+                for i,x in enumerate((322,666,1010,1354)):
+                    patch = image[320+dy:320+dy+h,x+dx:x+dx+w]
+                    hit = strict_match(patch, refs, max_error=2)
+                    labels.append(hit.get('value'))
+                if labels.count(True) == 1 and labels.count(False) == 3:
+                    hits[labels.index(True)] = labels
+        if len(hits) == 1:
+            slot,labels = next(iter(hits.items()))
+            if any(o['physical_slot'] == slot and value(o['available']) is True for o in options):
+                stable = self.stable('reviewed_selected_slot', slot)
+                return fact(slot, 'confirmed' if stable else 'uncertain', source='reviewed_selected_row',
+                            evidence=[dict(selected_markers=labels)])
+        self.previous.pop('reviewed_selected_slot', None)
+        return fact(reason='No reviewed selected row matches the current available portraits')
 
     def update(self,frame,state,profile, *, offline_spell_art=None):
         result=copy.deepcopy(state);image=cv2.resize(frame,(1920,1080))
@@ -242,21 +317,26 @@ class ClientActionObserver:
                 visible_lock=40<float(gray_lock.mean())<200 and float(gray_lock.std())>15
                 available=True if purple>.24 and dark<.72 else False if purple<.08 and dark>.72 and visible_lock else None
                 stable=self.stable('hero'+str(slot),(available,))
-                text=pytesseract.image_to_string(plate,lang='pol',config='--psm 6',timeout=4).strip()
+                try:
+                    text=self.hero_text_cache.read(plate,(pytesseract.pytesseract.tesseract_cmd,'plate','pol'),lambda:
+                        pytesseract.image_to_string(plate,lang='pol',config='--psm 6',timeout=4).strip())
+                except RuntimeError:
+                    text=''
                 identity={}
                 if self.matcher is not None:
                     candidate=self.matcher.identify(image[330:570,x+30:x+235])
                     if isinstance(candidate,dict) and candidate.get('kind')=='hero':identity=candidate
-                options.append(dict(physical_slot=slot,bbox=box,name=fact(text,'uncertain') if text else fact(),
+                portrait_token = hashlib.sha256(image[330:570,x+30:x+235].tobytes()).hexdigest()
+                options.append(dict(physical_slot=slot,bbox=box,portrait_token=portrait_token,name=fact(text,'uncertain') if text else fact(),
                     identity=fact(identity.get('card_id'),'uncertain') if identity.get('card_id') else fact(),
                     family=fact(identity.get('family_external_id'),'uncertain') if identity.get('family_external_id') else fact(),
                     available=fact(available,'confirmed' if stable else 'uncertain',source='positive_hero_plate_and_lock_region',
                         evidence=[dict(purple_fraction=purple,lock_gray_fraction=dark)]) if available is not None else fact()))
             complete=all(known(o['available']) for o in options)
-            accept_enabled,accept_bbox=self.accept_button(image)
+            accept_enabled,accept_bbox=self.accept_button(image,profile)
             result['hero_selection']=dict(options=options,complete=fact(True,'confirmed') if complete else fact(),
                 accept_enabled=accept_enabled,accept_bbox=accept_bbox,
-                selected_option=fact(reason='Nie wybrano ani nie zaobserwowano zaznaczonej opcji'))
+                selected_option=self.selected_hero(image,profile,options,accept_enabled))
             self.last_selection=copy.deepcopy(result)
             for option in options:
                 if value(option['available']) is True:

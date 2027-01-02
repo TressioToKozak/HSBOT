@@ -12,15 +12,14 @@ CANONICAL = {'shop':(1059,242), 'board':(1059,249), 'hand':(1059,150)}
 
 
 def scene_from_references(frame, profile):
-    from .capture import read_image,crop_region
+    from .capture import reference_crop,crop_region
     from .observer import strict_match,ROOT
     for reference in profile.get('scene_references',[]):
         try:
-            image=read_image(ROOT/reference['image'])
             anchors=reference['anchors']
             if not anchors: continue
             matched=all(strict_match(crop_region(frame,rect,profile['reference_size']),
-                [(reference['phase'],crop_region(image,rect,profile['reference_size']))],max_error=reference.get('max_error',2))['value']==reference['phase'] for rect in anchors)
+                [(reference['phase'],reference_crop(ROOT/reference['image'],rect,profile['reference_size']))],max_error=reference.get('max_error',2))['value']==reference['phase'] for rect in anchors)
             if matched: return reference['phase']
         except (OSError,ValueError,KeyError): continue
     return None

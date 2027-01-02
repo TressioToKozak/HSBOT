@@ -20,11 +20,10 @@ class SceneReader:
         def text(rect):
             x,y,w,h,*mode=rect;crop=image[y:y+h,x:x+w]
             if mode and mode[0]=='white':crop=255-cv2.inRange(cv2.cvtColor(crop,cv2.COLOR_BGR2HSV),(0,0,190),(179,115,255))
-            query=cv2.resize(crop,None,fx=3,fy=3)
             options=(pytesseract.pytesseract.tesseract_cmd, 'pol', '--psm 7')
             try:
-                return self.ocr_cache.read(query, options, lambda: pytesseract.image_to_string(
-                    query,lang='pol',config='--psm 7',timeout=4).casefold().strip())
+                return self.ocr_cache.read(crop, options, lambda: pytesseract.image_to_string(
+                    cv2.resize(crop,None,fx=3,fy=3),lang='pol',config='--psm 7',timeout=4).casefold().strip())
             except RuntimeError:return ''
         with ThreadPoolExecutor(max_workers=3) as pool:
             hero,modal,right=list(pool.map(text,[(785,110,360,55),(780,130,440,60,'white'),(1495,477,120,48)]))

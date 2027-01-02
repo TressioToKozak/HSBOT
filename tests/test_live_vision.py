@@ -79,6 +79,7 @@ class LiveVisionTests(unittest.TestCase):
             events=[json.loads(line) for line in (output/'events.jsonl').read_text(encoding='utf-8').splitlines()]
             self.assertGreater(events[-1]['frames'],2)
             self.assertTrue(any(e['event']=='capture_unavailable' for e in events))
+            self.assertEqual(sum(e['event']=='recognition_gap_reset' for e in events),1)
             self.assertFalse(events[-1]['input_sent'])
 
     def test_real_white_gold_counter(self):

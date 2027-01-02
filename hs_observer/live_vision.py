@@ -1,6 +1,6 @@
 """Calibrated live HUD and UI evidence. No inferred simulator counters."""
 import cv2
-from .capture import crop_region,read_image
+from .capture import crop_region,reference_crop
 from .observer import strict_match,ROOT
 from .knowledge import fact
 
@@ -29,9 +29,9 @@ def enrich(raw,frame,profile,scene):
         if not (ROOT/ref['image']).is_file():
             raw.setdefault('missing_references',[]).append(ref['image'])
             continue
-        image=read_image(ROOT/ref['image'])
+        patch=reference_crop(ROOT/ref['image'],ref['rect'],profile['reference_size'])
         match=strict_match(crop_region(frame,ref['rect'],profile['reference_size']),
-                           [(True,crop_region(image,ref['rect'],profile['reference_size']))],max_error=4)
+                           [(True,patch)],max_error=4)
         green=raw.get('controls',{}).get(ref['name'],{}).get('enabled',{}).get('value') is True
         if match['value'] is True and green:
             field=ref['name']+'_price';prior=raw.get('fields',{}).get(field,{})

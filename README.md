@@ -25,6 +25,22 @@ Obserwator obrazu jest osobnym trybem diagnostycznym. Pełne testy wizyjne
 wymagają lokalnych zrzutów, sesji, katalogu grafik i OCR. Te dane oraz
 pozostałe modele są pominięte w repozytorium.
 
+### Odtworzenie sesji i regresje na Windows
+
+W przygotowanej lokalnej kopii z katalogiem kart i zrzutami uruchom z PowerShella:
+
+```powershell
+.\.venv\Scripts\python.exe .\first_hs_match.py --mode diagnostic --images vision_data\diagnostic_hero_selection_20261101.png runs\hero_diagnostic_1793561609585\selection.png vision_data\live_shopping_t4_20261101.png vision_data\live_shopping_t4_next_20261101.png vision_data\live_frozen_shop_20261101.png vision_data\live_frozen_shop_next_20261101.png --output-root runs\audit_replay
+.\.venv\Scripts\python.exe -m pytest -q --require-local-fixtures tests
+```
+
+Odtwarzacz zapisuje raport JSON dla każdej klatki w nowym katalogu sesji. Pole
+`timings_seconds` podaje czas etapów w sekundach, a `frame_age_seconds` wiek obrazu
+przy sprawdzeniu planu. Limit świeżości dla wykonawcy wynosi 7 s.
+Do uruchomienia regresji zainstaluj zależności przez
+`.\.venv\Scripts\python.exe -m pip install -e ".[test]"` i udostępnij Tesseract z językiem polskim.
+[Wyniki audytu i ograniczenia](docs/AUDYT_HSBOT.md).
+
 ## Eksperymentalna integracja wejścia live (Windows)
 
 Domyślna diagnostyka i tryb lokalnego TavernGym pozostają bez zmian.
@@ -268,3 +284,21 @@ Blizzard's services. The AutoTavern banner and emblem are original generated ill
   <a href="#top">Back to the tavern</a>
 </p>
 
+
+
+## Odtworzenie decyzji i wyboru bohatera
+
+Uruchom w PowerShell z katalogu `HSBOT - Test`. Pierwsza komenda rozgrywa pełny mecz BC+GRU w lokalnym TavernGym. Druga sprawdza kontrolowany scenariusz ośmiu ruchów. Trzecia odtwarza dwie obserwacje wyboru bohatera i cztery obserwacje sklepu. Wszystkie działają przy zamkniętym Hearthstone.
+
+```powershell
+.\.venv\Scripts\python.exe autonomous_demo.py --gym --seed 1702
+.\.venv\Scripts\python.exe autonomous_demo.py --headless
+.\.venv\Scripts\python.exe first_hs_match.py --mode diagnostic --offline-ui-plans --images vision_data\diagnostic_hero_selection_20261101.png runs\hero_diagnostic_1793561609585\selection.png vision_data\live_shopping_t4_20261101.png vision_data\live_shopping_t4_next_20261101.png vision_data\live_frozen_shop_20261101.png vision_data\live_frozen_shop_next_20261101.png --output-root runs\agent_case_final
+.\.venv\Scripts\python.exe -m pytest -q --require-local-fixtures --tb=short tests
+```
+
+W plikach `frame_*_report.json` pole `offline_decision.alternatives` zawiera potwierdzone plany obrazu i dopuszczalne oczekiwanie w kolejności rankingu modelu. `only_wait_confirmed` oznacza brak aktywnego planu. `wait_outranks_available_plan` oznacza, że model wyżej ocenił czekanie.
+
+Wybór portretu i potwierdzenie przycisku mają osobne wyniki `hero_option_plan` i `hero_accept_plan`. Do potwierdzenia zaznaczenia profil potrzebuje zweryfikowanego zrzutu aktywnego przycisku w `hero_accept_references`, indeksu fizycznego portretu `selected_slot` (0–3) oraz `selection_marker_xywh`. To ostatnie pole opisuje fragment zaznaczonej ramki w lokalnych współrzędnych portretu. Obserwator porównuje ten region ze wszystkimi czterema portretami i wymaga jednego zaznaczenia. Profil bez zweryfikowanej referencji pozostawia akceptację niepotwierdzoną. Po zatwierdzeniu kontroler czeka na zgodny portret w HUD zakupów.
+
+Jeśli obraz wygaśnie podczas zapisu dziennika przed wysłaniem gestu, kontroler odrzuca ten plan i ponownie obserwuje ekran. Po wysłaniu gestu brak potwierdzenia skutku w wyznaczonym czasie zatrzymuje wykonawcę.

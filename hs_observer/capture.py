@@ -1,4 +1,5 @@
 from pathlib import Path
+from functools import lru_cache
 
 import cv2
 import numpy as np
@@ -9,6 +10,20 @@ def read_image(path):
     if image is None:
         raise ValueError(f"Nie mozna odczytac obrazu: {path}")
     return image
+
+
+@lru_cache(maxsize=48)
+def _load_reference_crop(path, mtime_ns, size, rect, reference_size):
+    image = crop_region(read_image(path), rect, reference_size).copy()
+    image.flags.writeable = False
+    return image
+
+
+def reference_crop(path, rect, reference_size):
+    """Cache only immutable calibration patches. Live frames bypass this cache."""
+    path = Path(path)
+    stat = path.stat()
+    return _load_reference_crop(path, stat.st_mtime_ns, stat.st_size, tuple(rect), tuple(reference_size))
 
 
 def capture_window(title="Hearthstone", with_metadata=False):
