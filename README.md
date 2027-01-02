@@ -1,5 +1,9 @@
 # HSBOT
 
+> **Aktualna wersja: sezon 15 (37.2.2).** Agent dla lokalnego symulatora, z pełnoekranowym oknem
+> i plikiem `START_BOT.bat`. Opis modelu, danych wejściowych, sterowania i uruchomienia:
+> [season15/README.md](season15/README.md). Reszta tego pliku dotyczy starszego agenta BC+GRU dla 36.6.3.
+
 Agent BC+GRU do lokalnych rozgrywek w TavernGym. Projekt bazuje na
 [AutoTavern](https://github.com/MCG-NJU/AutoTavern). Model ocenia 245 akcji,
 a symulator sprawdza ich legalność i rozstrzyga walki.
