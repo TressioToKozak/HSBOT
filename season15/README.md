@@ -19,7 +19,8 @@ TavernGym ── 3497 cech + 124 karty ──> Agent ── 245 ocen ──> mas
 | `gestures.py` | Układ okna; akcja → gest oraz niezależnie gest → akcja |
 | `app.py` | Okno, sterowanie myszą, podgląd decyzji, kolejne partie |
 | `train.py`, `evaluate.py` | Trening i ocena |
-| `model_config.json` | Konfiguracja modelu, format wejścia i wyjścia, dane checkpointu |
+| `model_config.json` | Konfiguracja modelu, format wejścia i wyjścia, SHA-256 wag |
+| `weights/`, `evaluation.json` | Gotowe wagi i wyniki ich oceny |
 
 Poza tym katalogiem używany jest `mouse_controller.py` (wysyłanie zdarzeń myszy).
 
@@ -92,15 +93,15 @@ Używany model pochodzi z 12 minut klonowania: 1 196 032 decyzje, zgodność z b
 
 ### Wyniki
 
-200 partii na osobnych seedach; im niższe miejsce, tym lepiej:
+800 partii na osobnych seedach, te same dla modelu i bota; im niższe miejsce, tym lepiej:
 
 | Gracz | Średnie miejsce | 95% CI | Top 4 | Wygrane |
 |---|---:|---:|---:|---:|
-| Losowy | 7,98 | ± 0,02 | | |
-| **Model** | **4,80** | ± 0,30 | 46,5% | 8,5% |
-| Bot skryptowy | 4,47 | ± 0,32 | 52,5% | 10,5% |
+| **Model** | **4,65** | ± 0,15 | 46,2% | 11,0% |
+| Bot skryptowy | 4,59 | ± 0,16 | 49,8% | 11,4% |
 
-Model nie jest więc jeszcze lepszy od bota, którego naśladuje.
+Różnica 0,05 ± 0,21 mieści się w błędzie: model gra podobnie do bota, którego naśladuje.
+Losowe ruchy dają 7,98 (200 partii). Pełne dane: `evaluation.json`.
 
 ## Sterowanie i bezpieczeństwo
 
@@ -128,26 +129,31 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install --no-deps (Get-Item ..\AutoTavern-37.2.2\dist\*.whl)
 ```
 
-### Checkpoint modelu
+### Wagi modelu
 
-`best_agent.pt` (3,6 MB) nie jest w repozytorium i nie ma adresu do pobrania. Są dwie możliwości:
+Gotowe wagi są w repozytorium: `season15/weights/agent_weights.pt` (3,6 MB, sam `state_dict`). `START_BOT.bat`
+używa ich od razu, **trening nie jest potrzebny**. Program przy starcie sprawdza SHA-256 i wersję silnika.
 
-1. **Masz plik:** skopiuj go do `runs\season15\best_agent.pt` i porównaj skrót z `model_config.json`:
+```text
+95fc89186a00abff2576198faa60a2deac2f230e9dc1fb8a0f41c6fe390dc7c0
+```
 
-   ```powershell
-   (Get-FileHash runs\season15\best_agent.pt -Algorithm SHA256).Hash
-   ```
+Ręczne sprawdzenie i wczytanie:
 
-2. **Odtwórz go** (12 minut na procesorze):
+```powershell
+(Get-FileHash season15\weights\agent_weights.pt -Algorithm SHA256).Hash
+```
 
-   ```powershell
-   .\.venv\Scripts\python.exe -m season15.train clone --minutes 12
-   Copy-Item (Get-Item runs\season15\*_clone\agent.pt | Select-Object -Last 1) runs\season15\best_agent.pt
-   .\.venv\Scripts\python.exe -m season15.evaluate runs\season15\best_agent.pt --games 200
-   ```
+```python
+from season15.model import load_published
+model, training = load_published()  # wymaga silnika 37.2.2
+```
 
-Trening ma limit czasu, więc nowy model będzie podobny, ale nie identyczny: inny skrót i nieco inny wynik.
-Punkt odniesienia to średnie miejsce 4,80 ± 0,30.
+Podobne wagi, ale nie identyczne, można odtworzyć w 12 minut. Nowy plik trafi do `runs\season15`:
+
+```powershell
+.\.venv\Scripts\python.exe -m season15.train clone --minutes 12
+```
 
 Grafiki kart są opcjonalne. Bez nich okno pokazuje nazwy i statystyki.
 
@@ -166,15 +172,15 @@ Testy, dalszy trening i ocena:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -q -c NUL --rootdir . -p no:cacheprovider season15/tests
-.\.venv\Scripts\python.exe -m season15.train ppo --init runs\season15\best_agent.pt --minutes 60
-.\.venv\Scripts\python.exe -m season15.evaluate runs\season15\best_agent.pt --games 200
+.\.venv\Scripts\python.exe -m season15.train ppo --init season15\weights\agent_weights.pt --minutes 60
+.\.venv\Scripts\python.exe -m season15.evaluate season15\weights\agent_weights.pt --games 200
 ```
 
 Plik `runs\STOP_TRAINING` kończy trening i zapisuje model. Usuń go przed kolejnym startem.
 
 ## Stan testów i ograniczenia
 
-- 65 testów przechodzi. Pełne partie w ukrytym oknie, także kilka pod rząd, kończą się bez błędów.
+- 67 testów przechodzi. Pełne partie w ukrytym oknie, także kilka pod rząd, kończą się bez błędów.
 - Fizyczny kursor, pełny ekran 1920×1080: jedna pełna partia, 167 ruchów, 0 powtórzonych gestów, 79 s
   przy `--speed 2.5`. ESC w trakcie przeciągania zwolnił przycisk w ok. 60 ms i nie wykonał ruchu.
 - Instalacja według powyższej instrukcji przeszła na świeżej kopii repozytorium, na komputerze z gotowym

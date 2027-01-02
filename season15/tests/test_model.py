@@ -104,3 +104,22 @@ def test_published_config_matches_the_code():
     assert [size[k] for k in ('embedding', 'token', 'context')] == [
         model_module.EMBED, model_module.TOKEN, model_module.CONTEXT]
     assert size['parameters'] == sum(p.numel() for p in model_module.Agent().parameters())
+
+
+def test_published_weights_match_their_hash_and_results():
+    folder = Path(model_module.__file__).parent
+    config = json.loads((folder / 'model_config.json').read_text('utf-8'))
+    results = json.loads((folder / 'evaluation.json').read_text('utf-8'))
+    recorded = (folder / 'weights/agent_weights.pt.sha256').read_text().split()[0]
+    assert recorded == config['checkpoint']['sha256'] == results['weights_sha256']
+    weights = torch.load(model_module.WEIGHTS, weights_only=True)
+    assert all(isinstance(v, torch.Tensor) for v in weights.values())
+    model_module.load_published()
+
+
+def test_damaged_weights_are_refused(tmp_path, monkeypatch):
+    damaged = tmp_path / 'agent_weights.pt'
+    damaged.write_bytes(model_module.WEIGHTS.read_bytes()[:-1] + b'x')
+    monkeypatch.setattr(model_module, 'WEIGHTS', damaged)
+    with pytest.raises(ValueError, match='SHA-256'):
+        load(damaged)

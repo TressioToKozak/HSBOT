@@ -3,7 +3,6 @@ import pytest
 
 from season15 import app as A
 
-pytestmark = pytest.mark.skipif(not A.default_model().is_file(), reason='needs runs/season15/best_agent.pt')
 BASE = ['app', '--no-mouse', '--speed', '60', '--countdown', '0', '--between', '0.1', '--exit-when-done']
 
 
@@ -13,8 +12,7 @@ def run(monkeypatch, tmp_path):
         apps, init = [], A.App.__init__
         monkeypatch.setattr(A, 'ROOT', tmp_path)
         monkeypatch.setattr(A.App, '__init__', lambda self, a: (apps.append(self), init(self, a))[1])
-        model = A.Path(A.__file__).parents[1] / 'runs/season15/best_agent.pt'
-        monkeypatch.setattr('sys.argv', BASE + ['--model', str(model), *args])
+        monkeypatch.setattr('sys.argv', BASE + [*args])
         return A.main(), apps[0]
     return start
 

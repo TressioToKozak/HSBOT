@@ -23,7 +23,7 @@ from mouse_controller import MouseController
 
 from . import contract as C
 from .gestures import BUTTONS, Fit, HAND_Y, HERO_Y, LEFT, RIGHT, SIZE, Scene, decode, gesture
-from .model import load, masked
+from .model import WEIGHTS, load, masked
 from .session import NoRepeat, Stopped, VerifiedMatch, kind, legal_mask
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -572,14 +572,9 @@ class App:
         return code
 
 
-def default_model():
-    models = ROOT / 'runs/season15'
-    return models / 'best_agent.pt'
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--model', type=Path, default=default_model())
+    parser.add_argument('--model', type=Path, default=WEIGHTS)
     parser.add_argument('--games', type=int, default=0, help='0: play until stopped')
     parser.add_argument('--seed', type=int)
     parser.add_argument('--speed', type=float, default=1.)

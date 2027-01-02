@@ -1,0 +1,49 @@
+{
+  "weights_sha256": "95fc89186a00abff2576198faa60a2deac2f230e9dc1fb8a0f41c6fe390dc7c0",
+  "engine": "37.2.2.260263",
+  "games": 800,
+  "seeds": [
+    900000000,
+    900000799
+  ],
+  "opponents": "seven scripted TavernGym bots",
+  "policy": "highest legal logit with NoRepeat",
+  "agent": {
+    "mean_place": 4.646,
+    "ci95": 0.155,
+    "top4": 0.4625,
+    "wins": 0.11,
+    "placement_counts": {
+      "1": 88,
+      "2": 89,
+      "3": 90,
+      "4": 103,
+      "5": 114,
+      "6": 109,
+      "7": 111,
+      "8": 96
+    }
+  },
+  "scripted_bot": {
+    "mean_place": 4.594,
+    "ci95": 0.161,
+    "top4": 0.4975,
+    "wins": 0.1138,
+    "placement_counts": {
+      "1": 91,
+      "2": 99,
+      "3": 110,
+      "4": 98,
+      "5": 85,
+      "6": 99,
+      "7": 99,
+      "8": 119
+    }
+  },
+  "agent_minus_bot": {
+    "mean_place": 0.052,
+    "ci95": 0.211
+  },
+  "agreement_with_bot": 0.908,
+  "command": "python -m season15.evaluate season15/weights/agent_weights.pt --games 800"
+}

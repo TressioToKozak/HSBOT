@@ -1,4 +1,8 @@
 """Policy and value network over the full observation; one logit per native action."""
+import hashlib
+import json
+from pathlib import Path
+
 import torch
 from torch import nn
 
@@ -72,7 +76,25 @@ def save(path, model, report):
         torch.save(dict(format='season15-v1', model=model.state_dict(), contract=C.check(), report=report), stream)
 
 
+WEIGHTS = Path(__file__).parent / 'weights/agent_weights.pt'
+
+
+def load_published():
+    """The weights shipped with the code: a bare state_dict, tied to its engine by model_config.json."""
+    config, contract = json.loads((Path(__file__).parent / 'model_config.json').read_text('utf-8')), C.check()
+    if any(config['engine'][k] != contract[k]
+           for k in ('game_version', 'rules_version', 'source_hash', 'catalog_sha256')):
+        raise ValueError('The published weights were trained for a different engine')
+    if hashlib.sha256(WEIGHTS.read_bytes()).hexdigest() != config['checkpoint']['sha256']:
+        raise ValueError(f'SHA-256 of {WEIGHTS.name} differs from model_config.json: download it again')
+    model = Agent()
+    model.load_state_dict(torch.load(WEIGHTS, map_location='cpu', weights_only=True))
+    return model.eval(), config['checkpoint']['training']
+
+
 def load(path):
+    if Path(path).resolve() == WEIGHTS.resolve():
+        return load_published()
     data = torch.load(path, map_location='cpu', weights_only=True)
     if data.get('format') != 'season15-v1' or data['contract'] != C.check():
         raise ValueError('Checkpoint does not match the installed engine')

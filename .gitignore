@@ -61,3 +61,6 @@ guard-*.json
 /training_results.csv
 *.mp4
 *.mkv
+
+# The published season 15 weights are the one tracked model of that agent.
+!/season15/weights/agent_weights.pt

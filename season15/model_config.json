@@ -149,17 +149,16 @@
     "parameters": 902917
   },
   "checkpoint": {
-    "path": "runs/season15/best_agent.pt",
-    "bytes": 3628752,
-    "sha256": "752798e1de79ab26c9bd4e37044104c8cef2c3e0f658234b7d07559b94b01d8c",
+    "path": "season15/weights/agent_weights.pt",
+    "content": "state_dict only, torch.load(weights_only=True)",
+    "bytes": 3627664,
+    "sha256": "95fc89186a00abff2576198faa60a2deac2f230e9dc1fb8a0f41c6fe390dc7c0",
     "training": {
       "phase": "clone",
       "decisions": 1196032,
       "games_started": 1105
     },
     "command": "python -m season15.train clone --minutes 12",
-    "heldout_games": 200,
-    "heldout_mean_place": 4.795,
-    "heldout_ci95": 0.298
+    "evaluation": "season15/evaluation.json"
   }
 }
